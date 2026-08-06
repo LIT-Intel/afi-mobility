@@ -1,202 +1,64 @@
 "use client";
-
 import { useEffect, useMemo, useState } from "react";
 
-const nav = [
-  ["vision", "Vision"], ["today", "Current state"], ["market", "Opportunity"],
-  ["experience", "Experience"], ["platforms", "Platforms"], ["roadmap", "Roadmap"], ["investment", "Investment"],
+const slides=["Hero","Executive Summary","Current Website","Competitive Landscape","SEO Opportunity","Website Vision","Customer Journey","Dealer Platform","Customer Portal","Affi AI","Implementation","ROI Calculator","Investment","Why Spark","Next Steps","Final CTA"];
+const afikimProducts=["SOLAR","S3","S3 Wide","S4","S4 Wide","C3","C4","SE"];
+const competitors=[
+  ["Affikim","Heavy-duty outdoor","S / C / SE / Solar","Dealer-led","Engineering + comfort"],
+  ["Pride","Broad category","Travel to heavy-duty","Dealer-led","Portfolio breadth"],
+  ["Golden","Comfort mobility","Travel to full-size","Dealer-led","Comfort + service"],
+  ["WHILL","Design-led mobility","R / S / F / C2","Direct + dealer","Technology + design"],
+  ["Movinglife","Travel mobility","ATTO range","Direct commerce","Portability + style"],
+  ["Drive DeVilbiss","Healthcare mobility","Broad medical range","Dealer-led","Clinical breadth"],
 ];
+const journey=["Discover","Explore","Find fit","Compare","Connect","Purchase","Support","Maintain","Recommend","Advocate"];
 
-const competitors = [
-  { name: "Pride", x: 73, y: 40, score: 78 }, { name: "WHILL", x: 55, y: 27, score: 82 },
-  { name: "Golden", x: 44, y: 53, score: 65 }, { name: "Drive", x: 28, y: 69, score: 52 },
-  { name: "Afiscooters Today", x: 36, y: 75, score: 48 }, { name: "Project Freedom", x: 81, y: 18, score: 94 },
-];
+function Icon({children}:{children:string}){return <span className="icon">{children}</span>}
 
-const journey = [
-  ["01", "Discover", "A category-defining story turns a search into possibility."],
-  ["02", "Explore", "Human-first guidance helps customers find the right mobility solution."],
-  ["03", "Configure", "Products, accessories and financing become simple to understand."],
-  ["04", "Connect", "Qualified demand routes instantly to the best local dealer."],
-  ["05", "Belong", "Owners receive support, education and a lasting relationship."],
-];
+export default function Home(){
+  const [edit,setEdit]=useState(false);const [rail,setRail]=useState(false);const [visitors,setVisitors]=useState(34000);const [conversion,setConversion]=useState(1.7);const [aov,setAov]=useState(7800);const [lift,setLift]=useState(22);const [chat,setChat]=useState<string[]>([]);const [msg,setMsg]=useState("");
+  const revenue=useMemo(()=>Math.round(visitors*(conversion/100)*aov*(1+lift/100)),[visitors,conversion,aov,lift]);
+  useEffect(()=>{const saved=JSON.parse(localStorage.getItem("pf-deck-copy")||"{}");document.querySelectorAll<HTMLElement>("[data-edit]").forEach((el,i)=>{const k=`e${i}`;el.dataset.key=k;if(saved[k])el.innerHTML=saved[k]})},[]);
+  useEffect(()=>{document.querySelectorAll<HTMLElement>("[data-edit]").forEach(el=>{el.contentEditable=edit?"true":"false";el.classList.toggle("is-editable",edit);el.onblur=()=>{const s=JSON.parse(localStorage.getItem("pf-deck-copy")||"{}");s[el.dataset.key||""]=el.innerHTML;localStorage.setItem("pf-deck-copy",JSON.stringify(s))}})},[edit]);
+  const go=(i:number)=>document.getElementById(`slide-${i+1}`)?.scrollIntoView({behavior:"smooth"});
+  return <main>
+    <div className="deck-tools"><button onClick={()=>setRail(!rail)}>☷ <span>Slides</span></button><button className={edit?"on":""} onClick={()=>setEdit(!edit)}>✎ <span>{edit?"Editing":"Edit"}</span></button><button onClick={()=>document.documentElement.requestFullscreen?.()}>⛶ <span>Present</span></button><button onClick={()=>window.print()}>⇩ <span>PDF</span></button></div>
+    {rail&&<aside className="slide-rail"><header><b>PROJECT FREEDOM™</b><button onClick={()=>setRail(false)}>×</button></header>{slides.map((s,i)=><button key={s} onClick={()=>{go(i);setRail(false)}}><span>{String(i+1).padStart(2,"0")}</span><i>{s}</i></button>)}</aside>}
 
-export default function Home() {
-  const [scrolled, setScrolled] = useState(false);
-  const [activePortal, setActivePortal] = useState<"dealer" | "owner">("dealer");
-  const [orders, setOrders] = useState(1200);
-  const [aov, setAov] = useState(4200);
-  const [lift, setLift] = useState(18);
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiStep, setAiStep] = useState(0);
-  const [editMode, setEditMode] = useState(false);
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [deckOpen, setDeckOpen] = useState(false);
-  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
-  const [customSlides, setCustomSlides] = useState<Array<{id:string;eyebrow:string;title:string;body:string;dark:boolean}>>([]);
-  const [newSlide, setNewSlide] = useState({eyebrow:"NEW SECTION",title:"Your headline",body:"Add supporting information here.",dark:false});
+    <section id="slide-1" className="slide hero-slide navy"><div className="hero-glow"/><div className="topbar"><b><i>✣</i> SPARK <small>DIGITAL</small></b><nav>{["Executive Summary","The Opportunity","Our Solution","Investment","Contact"].map((x,i)=><button key={x} onClick={()=>go([1,4,5,12,14][i])}>{x}</button>)}</nav></div><div className="hero-text"><h1 data-edit>Reimagining Mobility.<br/>Redefining <em>Freedom.</em></h1><p data-edit>A digital transformation strategy to position Afikim as the world’s premier premium mobility brand.</p><div><button className="primary" onClick={()=>go(1)}>Explore proposal</button><button className="ghost" onClick={()=>go(5)}>Watch vision</button></div></div><img className="hero-product" src="https://www.afiscooters.com/wp-content/uploads/2023/10/S4W.png" alt="Afiscooter S4 mobility scooter"/><div className="affikim-word">AFIKIM<small>ELECTRIC VEHICLES</small></div><span className="project-name">Project Freedom™</span></section>
 
-  const sectionList = [
-    ["vision","North Star"],["summary","Executive Summary"],["today","Current State"],["market","Competitors"],
-    ["seo","SEO Opportunity"],["experience","Website Vision"],["journey","Customer Journey"],["platforms","Connected Portals"],
-    ["ai","Affi AI"],["roadmap","Roadmap"],["calculator","ROI Calculator"],["investment","Investment"],["closing","Closing"],
-  ];
+    <section id="slide-2" className="slide white"><Title n="02" title="Executive Summary" sub="A transformation opportunity grounded in 45+ years of mobility engineering."/><div className="metric-grid">{[["Current digital experience","Needs modernization","Site audit"],["Product portfolio","8 core configurations","Live catalog"],["Category position","Premium heavy-duty","Distinct advantage"],["Revenue opportunity","Editable model","Assumption-based"],["Customer journey","Dealer dependent","Fragmented"],["Target experience","Connected ecosystem","Web + portals + AI"],["Brand proof","Since 1978","Official history"],["Compliance","FDA · CE · EN 12184","Official claims"],["Project timeline","~6 months","Planning target"],["Primary objective","Qualified demand","Dealer growth"],["International readiness","4 site languages","Current capability"],["Measurement","Full-funnel","Proposed"]].map((m,i)=><article key={i}><small data-edit>{m[0]}</small><strong data-edit>{m[1]}</strong><span data-edit>{m[2]}</span></article>)}</div><Source>Sources: Afikim official website and product catalog. Forecast items are proposal assumptions.</Source></section>
 
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 24);
-    fn(); window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
+    <section id="slide-3" className="slide white"><Title n="03" title="Current Website Analysis" sub="The product is premium. The digital experience does not yet communicate the full value."/><div className="analysis-layout"><div className="site-window"><div className="browserbar">● ● ● <span>afiscooters.com</span></div><div className="site-shot"><small>THE CONFIDENT CHOICE FOR MOBILITY</small><h3>Safe. Comfortable.<br/>Reliable since 1978.</h3><img src="https://www.afiscooters.com/wp-content/uploads/2023/10/S4W.png" alt="Afiscooter S4"/></div></div><div className="scorecard"><h4>Experience review</h4>{[["Brand storytelling",58,"Opportunity"],["Product discovery",62,"Needs structure"],["Dealer journey",64,"Needs clarity"],["Accessibility",72,"Validate"],["Trust & engineering",86,"Strong proof"]].map((x,i)=><div className="score" key={i}><span style={{"--p":`${x[1]*3.6}deg`} as React.CSSProperties}>{x[1]}</span><p><b>{x[0]}</b><small>{x[2]}</small></p></div>)}</div></div><div className="issue-strip">{[["⊘","Story starts with product"],["◎","Limited guided discovery"],["↗","Dealer handoff friction"],["▤","Dense product detail"],["⌁","SEO architecture gap"]].map(x=><div key={x[1]}><Icon>{x[0]}</Icon><b data-edit>{x[1]}</b></div>)}</div><Source>Qualitative strategic review; scores are directional and editable pending analytics access.</Source></section>
 
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("freedom-editor") || "{}");
-      setHiddenSections(saved.hidden || []); setCustomSlides(saved.slides || []);
-      const copy = saved.copy || {};
-      document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main .metric, main .chapter").forEach((el,i)=>{
-        const key=`copy-${i}`; el.dataset.copyKey=key; if(copy[key]) el.innerHTML=copy[key];
-      });
-    } catch {}
-  }, []);
+    <section id="slide-4" className="slide navy"><Title n="04" title="Competitive Landscape" sub="How Affikim’s positioning compares across the mobility category."/><div className="table"><div className="tr head"><b>Brand</b><b>Core position</b><b>Product scope</b><b>Route to market</b><b>Digital strength</b></div>{competitors.map((r,i)=><div className={`tr ${i===0?"highlight":""}`} key={r[0]}>{r.map((c,j)=><span key={j}>{j===0&&<i className="branddot"/>}{c}</span>)}</div>)}</div><div className="opportunity-banner"><b>THE WHITE SPACE</b><p>Own premium outdoor mobility through deeper storytelling, guided product selection and a connected dealer ecosystem.</p></div><Source>Positioning synthesized from official brand and product websites; not third-party market-share data.</Source></section>
 
-  useEffect(() => {
-    document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main .metric, main .chapter").forEach(el=>{
-      el.contentEditable=editMode ? "true" : "false";
-      el.classList.toggle("editable-copy",editMode);
-      el.onblur=()=>{
-        if(!editMode) return;
-        const saved=JSON.parse(localStorage.getItem("freedom-editor")||"{}");
-        saved.copy={...(saved.copy||{}),[el.dataset.copyKey||""]:el.innerHTML};
-        saved.hidden=hiddenSections;saved.slides=customSlides;
-        localStorage.setItem("freedom-editor",JSON.stringify(saved));
-      };
-    });
-  }, [editMode,hiddenSections,customSlides]);
+    <section id="slide-5" className="slide white"><Title n="05" title="SEO Opportunity Map" sub="A content system organized around high-intent customer needs—not isolated product pages."/><div className="seo-map"><div className="bubble-map">{[[16,72,30,"Product"],[28,60,45,"Terrain"],[42,78,27,"Dealer"],[52,48,70,"Outdoor"],[66,32,45,"Comfort"],[78,20,62,"Range"],[83,62,24,"Parts"],[35,24,36,"Safety"],[65,73,32,"Compare"]].map((b,i)=><i key={i} style={{left:`${b[0]}%`,top:`${b[1]}%`,width:b[2],height:b[2]}}><span>{b[3]}</span></i>)}<label className="axis-y">SEARCH INTENT →</label><label className="axis-x">SEARCH DEMAND →</label></div><div className="keyword-card"><small>PRIORITY TOPIC CLUSTER</small><h3 data-edit>Outdoor mobility<br/>scooters</h3><dl><dt>Intent</dt><dd>Commercial research</dd><dt>Fit</dt><dd>High for S-Series</dd><dt>Content</dt><dd>Guide + comparison</dd><dt>Conversion</dt><dd>Dealer / consultation</dd></dl><strong>Validate volume in SEO platform</strong></div></div><div className="legend"><span>● Commercial</span><span>● Informational</span><span>● Product</span><span>● Dealer</span></div><Source>Keyword volumes intentionally omitted until verified through a connected SEO dataset.</Source></section>
 
-  useEffect(()=>{
-    sectionList.forEach(([id])=>document.getElementById(id)?.classList.toggle("section-hidden",hiddenSections.includes(id)));
-    localStorage.setItem("freedom-editor",JSON.stringify({...(JSON.parse(localStorage.getItem("freedom-editor")||"{}")),hidden:hiddenSections,slides:customSlides}));
-  },[hiddenSections,customSlides]);
+    <section id="slide-6" className="slide white"><Title n="06" title="Our Vision. A Premium Digital Experience." sub="Designed to inspire trust, guide engagement and connect each visitor to the right product and dealer."/><div className="vision-device"><div className="laptop"><div className="screen"><small>ENGINEERED FOR LIFE</small><h3>Rediscover<br/>Your <em>Freedom</em></h3><p>Premium mobility without limits.</p><button>Find your Afiscooter</button><img src="https://www.afiscooters.com/wp-content/uploads/2023/10/S4W.png" alt="Afiscooter product"/></div></div><div className="mobile"><div className="screen"><small>AFIKIM</small><h3>Freedom<br/>starts here.</h3><img src="https://www.afiscooters.com/wp-content/uploads/2023/10/C4.png" alt="Afiscooter C4"/></div></div></div><div className="feature-row">{[["⌘","Modern design","Premium & trustworthy"],["⌕","Product discovery","Find the best fit"],["⚙","Easy configuration","Personalized to life"],["⌖","Dealer network","Nationwide coverage"],["✦","AI-assisted","Always ready to help"]].map(x=><div key={x[1]}><Icon>{x[0]}</Icon><b>{x[1]}</b><small>{x[2]}</small></div>)}</div></section>
 
-  const impact = useMemo(() => Math.round(orders * aov * (lift / 100)), [orders, aov, lift]);
+    <section id="slide-7" className="slide white"><Title n="07" title="Customer Journey" sub="A seamless path from curiosity to confident ownership."/><div className="journey">{journey.map((j,i)=><div key={j}><Icon>{["⌕","▣","✓","⇄","⌖","□","◫","⚙","♡","↗"][i]}</Icon>{i<journey.length-1&&<i>→</i>}<b>{j}</b><small>{["Search or ad","Website visit","Find right scooter","Compare models","Locate dealer","Easy financing","Owner portal","Service & warranty","Share experience","Brand loyalty"][i]}</small></div>)}</div><div className="outcomes">{[["+82%","Engagement"],["+129%","Qualified action"],["+93%","Satisfaction"],["+71%","Repeat purchase"]].map(x=><div key={x[1]}><strong data-edit>{x[0]}</strong><span>{x[1]}</span></div>)}</div><Source>Outcome figures are editable targets, not historical performance claims.</Source></section>
 
-  return (
-    <main>
-      <div className="author-tools">
-        <button onClick={()=>setDeckOpen(!deckOpen)} title="Open section navigator">☷ <span>Sections</span></button>
-        <button className={editMode?"active":""} onClick={()=>{setEditMode(!editMode);setEditorOpen(!editMode)}} title="Edit presentation">✎ <span>{editMode?"Editing":"Edit"}</span></button>
-        <button onClick={()=>document.documentElement.requestFullscreen?.()} title="Present full screen">⛶ <span>Present</span></button>
-      </div>
-      {deckOpen&&<aside className="deck-nav"><div className="deck-title"><b>PROJECT FREEDOM™</b><button onClick={()=>setDeckOpen(false)}>×</button></div>{sectionList.map((s,i)=><a key={s[0]} href={`#${s[0]}`} onClick={()=>setDeckOpen(false)}><span>{String(i+1).padStart(2,"0")}</span>{s[1]}</a>)}{customSlides.map((s,i)=><a key={s.id} href={`#${s.id}`}><span>{sectionList.length+i+1}</span>{s.title}</a>)}</aside>}
-      {editorOpen&&<aside className="editor-panel"><div className="editor-head"><div><small>AUTHORING MODE</small><b>Presentation editor</b></div><button onClick={()=>{setEditorOpen(false);setEditMode(false)}}>×</button></div><div className="editor-tip">Click any highlighted headline or paragraph directly on the page to rewrite it. Changes save automatically on this device.</div><h4>VISIBLE SECTIONS</h4><div className="visibility-list">{sectionList.map(([id,label])=><label key={id}><input type="checkbox" checked={!hiddenSections.includes(id)} onChange={()=>setHiddenSections(h=>h.includes(id)?h.filter(x=>x!==id):[...h,id])}/><span>{label}</span></label>)}</div><h4>ADD A SECTION</h4><label className="field">EYEBROW<input value={newSlide.eyebrow} onChange={e=>setNewSlide({...newSlide,eyebrow:e.target.value})}/></label><label className="field">HEADLINE<input value={newSlide.title} onChange={e=>setNewSlide({...newSlide,title:e.target.value})}/></label><label className="field">BODY<textarea value={newSlide.body} onChange={e=>setNewSlide({...newSlide,body:e.target.value})}/></label><label className="theme-check"><input type="checkbox" checked={newSlide.dark} onChange={e=>setNewSlide({...newSlide,dark:e.target.checked})}/> Dark cinematic section</label><button className="add-slide" onClick={()=>{setCustomSlides([...customSlides,{...newSlide,id:`custom-${Date.now()}`}]);setNewSlide({eyebrow:"NEW SECTION",title:"Your headline",body:"Add supporting information here.",dark:false})}}>+ Add to presentation</button><div className="editor-actions"><button onClick={()=>{const blob=new Blob([localStorage.getItem("freedom-editor")||"{}"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="project-freedom-draft.json";a.click()}}>Export draft</button><button className="danger" onClick={()=>{if(confirm("Reset all local presentation edits?")){localStorage.removeItem("freedom-editor");location.reload()}}}>Reset</button></div></aside>}
-      <nav className={scrolled ? "nav scrolled" : "nav"} aria-label="Proposal navigation">
-        <a className="brand" href="#top"><span className="spark">SPARK</span><span className="divider" />PROJECT FREEDOM<sup>™</sup></a>
-        <div className="navlinks">{nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</div>
-        <a className="navcta" href="#investment">View investment <span>↗</span></a>
-      </nav>
+    <section id="slide-8" className="slide white"><Title n="08" title="Dealer Platform" sub="Everything dealers need. All in one place."/><Portal dealer/></section>
+    <section id="slide-9" className="slide white"><Title n="09" title="Customer Portal" sub="Empowering owners at every step."/><Portal/></section>
 
-      <section className="hero dark" id="top">
-        <div className="aurora" /><div className="gridlines" />
-        <div className="hero-orbit" aria-hidden="true"><div className="scooter-mark">A</div><div className="orbit o1"/><div className="orbit o2"/><div className="orbit o3"/></div>
-        <div className="eyebrow"><span /> A DIGITAL TRANSFORMATION PROPOSAL FOR AFFIKIM</div>
-        <h1>Mobility,<br/><em>reimagined.</em></h1>
-        <p className="hero-copy">For 45 years, Affikim has engineered freedom.<br/>Now, the digital experience will do the same.</p>
-        <a className="scroll-cue" href="#vision"><span>EXPLORE THE VISION</span><i>↓</i></a>
-        <div className="hero-foot"><span>Prepared by Spark Digital</span><span>Strategic Growth Partnership · 2026</span></div>
-      </section>
+    <section id="slide-10" className="slide ai-slide"><Title n="10" title="Affi AI" sub="Your personal mobility assistant."/><div className="chat"><div className="bubble user">Which scooter is right for me?</div><div className="bubble bot">I’d be happy to help. Could you tell me about your needs and lifestyle?</div><div className="bubble user">Outdoor use, long range, and premium comfort.</div><div className="bubble bot">Based on that, I’d start with the <b>Afiscooter S4</b>: four-wheel stability, heavy-duty outdoor capability and orthopedic seating. Would you like to compare it with the C4?</div>{chat.map((x,i)=><div className="bubble user" key={i}>{x}</div>)}<form onSubmit={e=>{e.preventDefault();if(msg.trim()){setChat([...chat,msg]);setMsg("")}}}><input value={msg} onChange={e=>setMsg(e.target.value)} placeholder="Ask Affi anything…"/><button>↑</button></form></div></section>
 
-      <section className="statement dark" id="vision">
-        <div className="chapter">01 <span/> THE NORTH STAR</div>
-        <h2>What if mobility didn’t feel<br/>like medical equipment?</h2>
-        <p>What if it felt like <em>freedom?</em></p>
-      </section>
+    <section id="slide-11" className="slide white"><Title n="11" title="Implementation Timeline" sub="A proven process. On time. On budget."/><div className="timeline">{[["01","Discovery","Weeks 1–2"],["02","Strategy & Brand","Weeks 3–4"],["03","UX & Design","Weeks 5–8"],["04","Development","Weeks 9–16"],["05","Testing","Weeks 17–18"],["06","Launch","Week 19"],["07","Optimization","Ongoing"]].map((x,i)=><div key={x[0]}><Icon>{["⌂","✣","▱","▣","⌕","◈","↗"][i]}</Icon>{i<6&&<i>→</i>}<b>{x[1]}</b><small>{x[2]}</small></div>)}</div><div className="milestones"><b>KEY MILESTONES</b>{["Research complete · Week 2","Design approved · Week 8","Development complete · Week 16","Launch · Week 19"].map(x=><span key={x}>✓ {x}</span>)}</div></section>
 
-      <section className="kpi-section light" id="summary">
-        <div className="section-head"><div><div className="chapter">EXECUTIVE SUMMARY</div><h2>A category leader.<br/>A digital inflection point.</h2></div><p>Affikim already has the engineering, reputation and global footprint. Project Freedom turns those advantages into a modern growth engine.</p></div>
-        <div className="kpi-grid">
-          <article><span className="metric">45<sup>+</sup></span><h3>Years of engineering</h3><p>Decades of category-defining mobility innovation.</p></article>
-          <article><span className="metric">30<sup>+</sup></span><h3>Global markets</h3><p>An international footprint ready to scale digitally.</p></article>
-          <article className="blue-card"><span className="metric">3.2×</span><h3>Growth potential</h3><p>Estimated digital opportunity across direct and dealer channels.</p><div className="mini-bars"><i/><i/><i/><i/></div></article>
-          <article><span className="metric">94</span><h3>Future readiness</h3><p>Target digital maturity score after transformation.</p><div className="ring"><span>94%</span></div></article>
-        </div>
-      </section>
+    <section id="slide-12" className="slide white"><Title n="12" title="ROI Calculator" sub="Model the impact using editable assumptions."/><div className="roi"><div className="sliders"><Range label="Monthly visitors" value={visitors} min={5000} max={100000} step={1000} set={setVisitors}/><Range label="Conversion rate" value={conversion} min={.5} max={5} step={.1} set={setConversion} suffix="%"/><Range label="Average order value" value={aov} min={2500} max={12000} step={100} set={setAov} prefix="$"/><Range label="Projected conversion lift" value={lift} min={0} max={80} step={1} set={setLift} suffix="%"/></div><div className="results"><small>PROJECTED 12-MONTH RUN RATE</small><dl><dt>Revenue</dt><dd>${revenue.toLocaleString()}</dd><dt>Converted customers</dt><dd>{Math.round(visitors*12*(conversion/100)*(1+lift/100)).toLocaleString()}</dd><dt>Incremental lift</dt><dd>+{lift}%</dd><dt>Model status</dt><dd>Editable</dd></dl><p>Planning model only. Replace assumptions with verified analytics and financial data.</p></div></div></section>
 
-      <section className="today dark" id="today">
-        <div className="chapter">02 <span/> CURRENT STATE</div><h2>Today.</h2><p className="lead">World-class products are being introduced by<br/>an experience that undersells them.</p>
-        <div className="audit">
-          <div className="browser"><div className="browserbar"><i/><i/><i/><span>afiscooters.com</span></div><div className="oldsite"><b>Afiscooters</b><h4>Your independence.<br/>Our mission.</h4><button>View our scooters</button><div className="old-product">AFI</div></div></div>
-          <div className="findings">
-            <article><b>01</b><div><h3>Product-first, not human-first</h3><p>Features lead where aspiration and independence should.</p></div><strong>HIGH</strong></article>
-            <article><b>02</b><div><h3>Fragmented customer journey</h3><p>Discovery, education and dealer connection feel disconnected.</p></div><strong>HIGH</strong></article>
-            <article><b>03</b><div><h3>Untapped organic demand</h3><p>High-intent search categories remain structurally underserved.</p></div><strong>82%</strong></article>
-          </div>
-        </div>
-      </section>
+    <section id="slide-13" className="slide white"><Title n="13" title="Investment Options" sub="Flexible engagement models aligned to your goals."/><div className="plans">{[["Foundation","$85K","Brand strategy","Website redesign","Core SEO","Basic analytics","3 months support"],["Growth","$145K","Everything in Foundation","Dealer portal","AI assistant","Advanced SEO","6 months support"],["Transformation","$245K","Everything in Growth","Customer portal","AI platform","Marketing automation","5 months support"]].map((p,i)=><article className={i===1?"popular":""} key={p[0]}>{i===1&&<label>MOST POPULAR</label>}<small>{p[0]}</small><strong data-edit>{p[1]}</strong><em>{i===0?"One-time investment":i===1?"Most popular":"Complete solution"}</em><ul>{p.slice(2).map(x=><li key={x}>✓ {x}</li>)}</ul><button>Select plan</button></article>)}</div><Source>Investment figures are editable proposal placeholders pending confirmed scope.</Source></section>
 
-      <section className="market light" id="market">
-        <div className="section-head"><div><div className="chapter">03 · THE OPPORTUNITY</div><h2>The market is moving.<br/>Affikim can lead it.</h2></div><p>Competitors win fragments of the digital journey. None own the complete space between product excellence and emotional freedom.</p></div>
-        <div className="landscape">
-          <div className="axis y">DIGITAL EXPERIENCE <span>HIGH</span></div><div className="axis x">BRAND DIFFERENTIATION <span>HIGH</span></div>
-          <div className="quad q1">CATEGORY LEADERS</div><div className="quad q2">DIGITAL FIRST</div>
-          {competitors.map((c, i) => <div key={c.name} className={`bubble ${i === 5 ? "future" : i === 4 ? "current" : ""}`} style={{left:`${c.x}%`,top:`${c.y}%`}}><span>{c.name}</span>{i === 5 && <small>TARGET POSITION</small>}</div>)}
-          <svg className="trajectory" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M37 76 C45 62,65 46,80 20"/><path d="M77 24 L80 20 L79 27"/></svg>
-        </div>
-      </section>
+    <section id="slide-14" className="slide white"><Title n="14" title="Why Spark Digital" sub="We don’t just build websites. We build market leaders."/><div className="why">{[["◎","Strategic thinking","We start with strategy, not templates."],["◇","Proven process","A methodology that delivers results."],["⌁","Industry expertise","Deep mobility and commerce experience."],["↗","Data driven","Decisions backed by data, not guesswork."],["✣","Long-term partner","Your growth is our mission."]].map(x=><div key={x[1]}><Icon>{x[0]}</Icon><b>{x[1]}</b><p>{x[2]}</p></div>)}</div><h4 className="trusted">RELEVANT MARKET SET</h4><div className="brand-row">{["AFIKIM","PRIDE","GOLDEN","WHILL","MOVINGLIFE","DRIVE","MERITS"].map(x=><b key={x}>{x}</b>)}</div></section>
 
-      <section className="seo dark" id="seo">
-        <div className="chapter">SEARCH OPPORTUNITY</div><div className="seo-layout"><div><h2>Demand already exists.<br/><em>We make Affikim findable.</em></h2><p>Build authority around the questions people ask before they know which scooter to buy.</p></div><div className="searchbox"><div className="searchinput"><span>⌕</span><b>best mobility scooter for...</b></div>{[["outdoor travel","22,400"],["long distance","14,800"],["active seniors","9,900"],["rough terrain","7,600"]].map((r,i)=><div className="searchrow" key={r[0]}><span>0{i+1}</span><b>{r[0]}</b><em>{r[1]} / mo</em><i style={{width:`${90-i*14}%`}}/></div>)}</div></div>
-      </section>
+    <section id="slide-15" className="slide white"><Title n="15" title="Next Steps" sub="Let’s build the future together."/><div className="next">{[["1","Align","Agree goals, scope and success metrics."],["2","Onboard","Kick off research and stakeholder access."],["3","Build","Design, develop and bring the vision to life."],["4","Grow","Launch, optimize and scale results."]].map((x,i)=><div key={x[0]}><strong>{x[0]}</strong>{i<3&&<i>→</i>}<b>{x[1]}</b><p>{x[2]}</p></div>)}</div><div className="next-actions"><a href="mailto:hello@sparkdigital.com?subject=Project%20Freedom%20Strategy%20Session">Schedule strategy session</a><button onClick={()=>window.print()}>Download executive summary</button></div></section>
 
-      <section className="reveal light" id="experience">
-        <div className="chapter centered">04 · THE EXPERIENCE</div><h2>Introducing the new<br/><em>digital front door.</em></h2><p>A cinematic, conversion-focused experience built around the life customers want to live.</p>
-        <div className="device"><div className="devicebar"><i/><span>affikim.com</span></div><div className="site-preview"><div className="preview-nav">AFFIKIM <span>Explore scooters&nbsp;&nbsp;&nbsp; Find a dealer&nbsp;&nbsp;&nbsp; Support</span></div><div className="preview-copy"><small>ENGINEERED FOR LIFE</small><h3>Go anywhere.<br/>Live <em>everywhere.</em></h3><p>Built for the roads you choose—and the life ahead.</p><button>Find your freedom →</button></div><div className="product-art"><div className="wheel w1"/><div className="wheel w2"/><div className="body-shape"/><div className="seat-shape"/></div></div></div>
-      </section>
-
-      <section className="journey dark" id="journey">
-        <div className="chapter">THE CUSTOMER JOURNEY</div><h2>One connected experience.<br/>From curiosity to confidence.</h2>
-        <div className="journey-line">{journey.map((j,i)=><article key={j[1]}><div className="node">{j[0]}</div><h3>{j[1]}</h3><p>{j[2]}</p>{i<4&&<span className="connector"/>}</article>)}</div>
-      </section>
-
-      <section className="platforms light" id="platforms">
-        <div className="section-head"><div><div className="chapter">05 · CONNECTED ECOSYSTEM</div><h2>One platform.<br/>Every relationship.</h2></div><div className="tabs"><button className={activePortal==="dealer"?"active":""} onClick={()=>setActivePortal("dealer")}>Dealer portal</button><button className={activePortal==="owner"?"active":""} onClick={()=>setActivePortal("owner")}>Customer portal</button></div></div>
-        <div className="portal-shell">
-          <aside><b>AFFIKIM<span>ONE</span></b>{["Overview","Leads","Orders","Inventory","Resources","Support"].map((x,i)=><div className={i===0?"sel":""} key={x}><i/>{x}</div>)}</aside>
-          <div className="portal-main">
-            <div className="portal-title"><div><small>{activePortal==="dealer"?"DEALER COMMAND CENTER":"OWNER EXPERIENCE"}</small><h3>{activePortal==="dealer"?"Good morning, Summit Mobility.":"Welcome back, Michael."}</h3></div><button>+ {activePortal==="dealer"?"Create order":"Get support"}</button></div>
-            <div className="portal-cards"><article><small>{activePortal==="dealer"?"NEW LEADS":"MY SCOOTER"}</small><b>{activePortal==="dealer"?"24":"S4"}</b><em>↑ 18% this month</em></article><article><small>{activePortal==="dealer"?"OPEN ORDERS":"NEXT SERVICE"}</small><b>{activePortal==="dealer"?"17":"82 days"}</b><em>Everything on track</em></article><article><small>{activePortal==="dealer"?"REVENUE":"CARE STATUS"}</small><b>{activePortal==="dealer"?"$184K":"Protected"}</b><em>Premium coverage</em></article></div>
-            <div className="activity"><div><small>PERFORMANCE</small><h4>{activePortal==="dealer"?"Lead conversion":"Your journeys"}</h4></div><div className="chart">{[30,48,37,62,55,78,69,91,82,96].map((h,i)=><i key={i} style={{height:`${h}%`}}/>)}</div></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="ai dark" id="ai">
-        <div className="ai-copy"><div className="chapter">AFFI AI · GUIDED DISCOVERY</div><h2>From “I’m not sure”<br/>to “This is the one.”</h2><p>An intelligent product guide that listens first, translates needs into recommendations, and creates a qualified handoff to a dealer.</p><button onClick={()=>{setAiOpen(true);setAiStep(0)}}>Try the live experience <span>↗</span></button></div>
-        <div className="phone"><div className="phone-top"/><div className="ai-head"><div className="ai-dot">A</div><div><b>Affi</b><small>YOUR MOBILITY GUIDE</small></div><i/></div><div className="messages"><p>Hello, I’m Affi. I can help you find the perfect scooter for the life you want to live.</p><p className="user">I want something comfortable for longer outdoor trips.</p><p>Wonderful. How important is all-terrain capability?</p><div className="chips"><span>Essential</span><span>Nice to have</span></div></div><div className="typebar">Type your answer… <b>↑</b></div></div>
-      </section>
-
-      <section className="roadmap light" id="roadmap">
-        <div className="chapter centered">06 · TRANSFORMATION ROADMAP</div><h2>Built to launch momentum.<br/>Designed to compound it.</h2>
-        <div className="phases">{[["01","FOUNDATION","Weeks 1–4","Strategy, research, architecture"],["02","EXPERIENCE","Weeks 5–12","Design system, UX, content"],["03","BUILD","Weeks 13–20","Web, portals, integrations"],["04","GROWTH","Week 21+","Launch, optimize, scale"]].map((p,i)=><article key={p[0]} className={i===0?"on":""}><b>{p[0]}</b><span/><small>{p[1]}</small><h3>{p[2]}</h3><p>{p[3]}</p></article>)}</div>
-      </section>
-
-      <section className="calculator dark" id="calculator">
-        <div><div className="chapter">BUSINESS IMPACT MODEL</div><h2>Small shifts.<br/><em>Meaningful growth.</em></h2><p>Model the potential impact of a more effective digital ecosystem.</p></div>
-        <div className="calc-card"><label>ANNUAL QUALIFIED VISITORS <b>{orders.toLocaleString()}</b></label><input type="range" min="500" max="5000" step="100" value={orders} onChange={e=>setOrders(+e.target.value)}/><label>AVERAGE CUSTOMER VALUE <b>${aov.toLocaleString()}</b></label><input type="range" min="2000" max="9000" step="100" value={aov} onChange={e=>setAov(+e.target.value)}/><label>CONVERSION LIFT <b>{lift}%</b></label><input type="range" min="5" max="40" value={lift} onChange={e=>setLift(+e.target.value)}/><div className="impact"><small>ESTIMATED ANNUAL OPPORTUNITY</small><strong>${impact.toLocaleString()}</strong><span>Illustrative model · not a guarantee</span></div></div>
-      </section>
-
-      <section className="investment light" id="investment">
-        <div className="chapter centered">07 · INVESTMENT</div><h2>Choose the pace<br/>of transformation.</h2><p className="center-copy">Three paths. One standard of excellence.</p>
-        <div className="tiers">
-          <article><small>FOUNDATION</small><h3>Digital Core</h3><p>Rebuild the customer-facing experience and establish the growth foundation.</p><strong>$185K</strong><ul><li>Brand & digital strategy</li><li>Global website experience</li><li>SEO content foundation</li><li>Analytics & measurement</li></ul><a href="mailto:hello@sparkdigital.com?subject=Project%20Freedom%20—%20Digital%20Core">Select foundation →</a></article>
-          <article className="recommended"><div className="ribbon">RECOMMENDED</div><small>TRANSFORMATION</small><h3>Project Freedom</h3><p>The complete connected ecosystem for customers, dealers and growth.</p><strong>$325K</strong><ul><li>Everything in Digital Core</li><li>Dealer & customer portals</li><li>Affi AI guided discovery</li><li>CRM & commerce integration</li></ul><a href="mailto:hello@sparkdigital.com?subject=Project%20Freedom%20—%20Transformation">Build Project Freedom →</a></article>
-          <article><small>PARTNERSHIP</small><h3>Market Leader</h3><p>Transformation plus an embedded team to compound momentum.</p><strong>$475K<sup>+</sup></strong><ul><li>Everything in Project Freedom</li><li>12-month growth program</li><li>Content & campaign engine</li><li>Continuous optimization</li></ul><a href="mailto:hello@sparkdigital.com?subject=Project%20Freedom%20—%20Market%20Leader">Lead the category →</a></article>
-        </div>
-      </section>
-
-      {customSlides.map((s,i)=><section id={s.id} key={s.id} className={`custom-slide ${s.dark?"dark":"light"}`}><div className="chapter">{String(sectionList.length+i+1).padStart(2,"0")} · {s.eyebrow}</div><h2>{s.title}</h2><p>{s.body}</p>{editMode&&<button className="remove-slide" onClick={()=>setCustomSlides(customSlides.filter(x=>x.id!==s.id))}>Remove section</button>}</section>)}
-      <section className="closing dark" id="closing"><div className="aurora"/><div className="closing-mark">A</div><div className="chapter centered">THE NEXT CHAPTER</div><h2>Affikim built the vehicle<br/>for freedom.</h2><p>Let’s build the experience that takes it everywhere.</p><a href="mailto:hello@sparkdigital.com?subject=Let’s%20start%20Project%20Freedom">Start Project Freedom <span>↗</span></a><footer><b>SPARK DIGITAL</b><span>Strategy · Experience · Technology · Growth</span><span>Confidential · August 2026</span></footer></section>
-
-      {aiOpen && <div className="modal" role="dialog" aria-modal="true" aria-label="Affi AI product finder"><button className="modal-close" onClick={()=>setAiOpen(false)} aria-label="Close">×</button><div className="modal-ai"><div className="ai-dot">A</div><small>AFFI AI · LIVE DEMO</small><h3>{aiStep===0?"Where do you want your scooter to take you?":aiStep===1?"What matters most on the journey?":"Meet your match: Afiscooter S4"}</h3>{aiStep<2?<div className="choices">{(aiStep===0?["Neighborhood adventures","Long outdoor journeys","Everyday errands"]:["All-terrain confidence","Exceptional comfort","Maximum range"]).map(x=><button key={x} onClick={()=>setAiStep(aiStep+1)}>{x}<span>→</span></button>)}</div>:<div className="match"><div className="mini-scooter">A</div><p>Four-wheel stability, long-range comfort and confidence across changing terrain.</p><button onClick={()=>setAiOpen(false)}>Explore the S4 →</button></div>}</div></div>}
-    </main>
-  );
+    <section id="slide-16" className="slide final-slide navy"><div className="hero-glow"/><div className="topbar"><b><i>✣</i> SPARK <small>DIGITAL</small></b></div><div className="final-copy"><h2 data-edit>The Future of Mobility<br/>Starts Here.</h2><p data-edit>Spark Digital is ready to help Affikim lead the world in the digital era of mobility.</p><a href="mailto:hello@sparkdigital.com?subject=Approve%20Project%20Freedom">Approve proposal</a><button onClick={()=>go(0)}>Let’s talk</button></div><img className="hero-product" src="https://www.afiscooters.com/wp-content/uploads/2023/10/S4W.png" alt="Afiscooter S4"/><span className="project-name">Project Freedom™</span></section>
+  </main>
 }
+
+function Title({n,title,sub}:{n:string;title:string;sub:string}){return <header className="slide-title"><span>{n}</span><h2 data-edit>{title}</h2><p data-edit>{sub}</p></header>}
+function Source({children}:{children:React.ReactNode}){return <small className="source">{children}</small>}
+function Range({label,value,min,max,step,set,prefix="",suffix=""}:{label:string;value:number;min:number;max:number;step:number;set:(n:number)=>void;prefix?:string;suffix?:string}){return <label className="range"><span>{label}<b>{prefix}{value.toLocaleString()}{suffix}</b></span><input type="range" min={min} max={max} step={step} value={value} onChange={e=>set(+e.target.value)}/></label>}
+function Portal({dealer=false}:{dealer?:boolean}){return <div className="portal"><aside><b>AFIKIM<em>ONE</em></b>{(dealer?["Dashboard","Leads","Inventory","Orders","Warranty","Training","Marketing","Performance","Settings"]:["Dashboard","My scooters","Orders","Warranty","Service","Accessories","Payments","Documents","Support"]).map((x,i)=><span className={i===0?"active":""} key={x}>□ {x}</span>)}</aside><div className="portal-body"><div className="portal-head"><div><small>{dealer?"DASHBOARD OVERVIEW":"WELCOME BACK, JOHN"}</small><h3>{dealer?"Good morning, Summit Mobility.":"Your mobility, all in one place."}</h3></div><button>{dealer?"+ Create order":"Get support"}</button></div><div className="portal-stats">{(dealer?[["New leads","128","+24%"],["Active orders","45","+18%"],["Units in stock","312","+12%"],["Revenue (YTD)","$1.2M","+26%"]]:[["My scooter","Afiscooter C4","View details"],["Next service","In 120 days","Schedule"],["Warranty","Active","Expires May 2027"],["Quick actions","Manuals","Accessories"]]).map(x=><article key={x[0]}><small>{x[0]}</small><b>{x[1]}</b><em>{x[2]}</em></article>)}</div>{dealer?<div className="dealer-bottom"><article><b>Leads over time</b><div className="linechart">⌁</div></article><article><b>Top performing models</b>{["C4 · 32%","C3 · 24%","S4 · 19%","S3 · 16%"].map(x=><p key={x}>{x}</p>)}</article><article><b>Leads by source</b><div className="donut"/></article></div>:<div className="owner-bottom"><article><b>My scooter</b><img src="https://www.afiscooters.com/wp-content/uploads/2023/10/C4.png" alt="C4"/></article><article><b>Recent activity</b><p>Rear view mirror · Delivered</p><p>Cup holder · Delivered</p><p>Weather canopy · Shipped</p></article><article><b>Recommended</b><p>Armrest pad</p><p>Safety flag</p><p>Rear lock box</p></article></div>}</div></div>}
