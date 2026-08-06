@@ -29,6 +29,18 @@ export default function Home() {
   const [lift, setLift] = useState(18);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiStep, setAiStep] = useState(0);
+  const [editMode, setEditMode] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [deckOpen, setDeckOpen] = useState(false);
+  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
+  const [customSlides, setCustomSlides] = useState<Array<{id:string;eyebrow:string;title:string;body:string;dark:boolean}>>([]);
+  const [newSlide, setNewSlide] = useState({eyebrow:"NEW SECTION",title:"Your headline",body:"Add supporting information here.",dark:false});
+
+  const sectionList = [
+    ["vision","North Star"],["summary","Executive Summary"],["today","Current State"],["market","Competitors"],
+    ["seo","SEO Opportunity"],["experience","Website Vision"],["journey","Customer Journey"],["platforms","Connected Portals"],
+    ["ai","Affi AI"],["roadmap","Roadmap"],["calculator","ROI Calculator"],["investment","Investment"],["closing","Closing"],
+  ];
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 24);
@@ -36,10 +48,47 @@ export default function Home() {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("freedom-editor") || "{}");
+      setHiddenSections(saved.hidden || []); setCustomSlides(saved.slides || []);
+      const copy = saved.copy || {};
+      document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main .metric, main .chapter").forEach((el,i)=>{
+        const key=`copy-${i}`; el.dataset.copyKey=key; if(copy[key]) el.innerHTML=copy[key];
+      });
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main .metric, main .chapter").forEach(el=>{
+      el.contentEditable=editMode ? "true" : "false";
+      el.classList.toggle("editable-copy",editMode);
+      el.onblur=()=>{
+        if(!editMode) return;
+        const saved=JSON.parse(localStorage.getItem("freedom-editor")||"{}");
+        saved.copy={...(saved.copy||{}),[el.dataset.copyKey||""]:el.innerHTML};
+        saved.hidden=hiddenSections;saved.slides=customSlides;
+        localStorage.setItem("freedom-editor",JSON.stringify(saved));
+      };
+    });
+  }, [editMode,hiddenSections,customSlides]);
+
+  useEffect(()=>{
+    sectionList.forEach(([id])=>document.getElementById(id)?.classList.toggle("section-hidden",hiddenSections.includes(id)));
+    localStorage.setItem("freedom-editor",JSON.stringify({...(JSON.parse(localStorage.getItem("freedom-editor")||"{}")),hidden:hiddenSections,slides:customSlides}));
+  },[hiddenSections,customSlides]);
+
   const impact = useMemo(() => Math.round(orders * aov * (lift / 100)), [orders, aov, lift]);
 
   return (
     <main>
+      <div className="author-tools">
+        <button onClick={()=>setDeckOpen(!deckOpen)} title="Open section navigator">☷ <span>Sections</span></button>
+        <button className={editMode?"active":""} onClick={()=>{setEditMode(!editMode);setEditorOpen(!editMode)}} title="Edit presentation">✎ <span>{editMode?"Editing":"Edit"}</span></button>
+        <button onClick={()=>document.documentElement.requestFullscreen?.()} title="Present full screen">⛶ <span>Present</span></button>
+      </div>
+      {deckOpen&&<aside className="deck-nav"><div className="deck-title"><b>PROJECT FREEDOM™</b><button onClick={()=>setDeckOpen(false)}>×</button></div>{sectionList.map((s,i)=><a key={s[0]} href={`#${s[0]}`} onClick={()=>setDeckOpen(false)}><span>{String(i+1).padStart(2,"0")}</span>{s[1]}</a>)}{customSlides.map((s,i)=><a key={s.id} href={`#${s.id}`}><span>{sectionList.length+i+1}</span>{s.title}</a>)}</aside>}
+      {editorOpen&&<aside className="editor-panel"><div className="editor-head"><div><small>AUTHORING MODE</small><b>Presentation editor</b></div><button onClick={()=>{setEditorOpen(false);setEditMode(false)}}>×</button></div><div className="editor-tip">Click any highlighted headline or paragraph directly on the page to rewrite it. Changes save automatically on this device.</div><h4>VISIBLE SECTIONS</h4><div className="visibility-list">{sectionList.map(([id,label])=><label key={id}><input type="checkbox" checked={!hiddenSections.includes(id)} onChange={()=>setHiddenSections(h=>h.includes(id)?h.filter(x=>x!==id):[...h,id])}/><span>{label}</span></label>)}</div><h4>ADD A SECTION</h4><label className="field">EYEBROW<input value={newSlide.eyebrow} onChange={e=>setNewSlide({...newSlide,eyebrow:e.target.value})}/></label><label className="field">HEADLINE<input value={newSlide.title} onChange={e=>setNewSlide({...newSlide,title:e.target.value})}/></label><label className="field">BODY<textarea value={newSlide.body} onChange={e=>setNewSlide({...newSlide,body:e.target.value})}/></label><label className="theme-check"><input type="checkbox" checked={newSlide.dark} onChange={e=>setNewSlide({...newSlide,dark:e.target.checked})}/> Dark cinematic section</label><button className="add-slide" onClick={()=>{setCustomSlides([...customSlides,{...newSlide,id:`custom-${Date.now()}`}]);setNewSlide({eyebrow:"NEW SECTION",title:"Your headline",body:"Add supporting information here.",dark:false})}}>+ Add to presentation</button><div className="editor-actions"><button onClick={()=>{const blob=new Blob([localStorage.getItem("freedom-editor")||"{}"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="project-freedom-draft.json";a.click()}}>Export draft</button><button className="danger" onClick={()=>{if(confirm("Reset all local presentation edits?")){localStorage.removeItem("freedom-editor");location.reload()}}}>Reset</button></div></aside>}
       <nav className={scrolled ? "nav scrolled" : "nav"} aria-label="Proposal navigation">
         <a className="brand" href="#top"><span className="spark">SPARK</span><span className="divider" />PROJECT FREEDOM<sup>™</sup></a>
         <div className="navlinks">{nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</div>
@@ -62,7 +111,7 @@ export default function Home() {
         <p>What if it felt like <em>freedom?</em></p>
       </section>
 
-      <section className="kpi-section light">
+      <section className="kpi-section light" id="summary">
         <div className="section-head"><div><div className="chapter">EXECUTIVE SUMMARY</div><h2>A category leader.<br/>A digital inflection point.</h2></div><p>Affikim already has the engineering, reputation and global footprint. Project Freedom turns those advantages into a modern growth engine.</p></div>
         <div className="kpi-grid">
           <article><span className="metric">45<sup>+</sup></span><h3>Years of engineering</h3><p>Decades of category-defining mobility innovation.</p></article>
@@ -94,7 +143,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="seo dark">
+      <section className="seo dark" id="seo">
         <div className="chapter">SEARCH OPPORTUNITY</div><div className="seo-layout"><div><h2>Demand already exists.<br/><em>We make Affikim findable.</em></h2><p>Build authority around the questions people ask before they know which scooter to buy.</p></div><div className="searchbox"><div className="searchinput"><span>⌕</span><b>best mobility scooter for...</b></div>{[["outdoor travel","22,400"],["long distance","14,800"],["active seniors","9,900"],["rough terrain","7,600"]].map((r,i)=><div className="searchrow" key={r[0]}><span>0{i+1}</span><b>{r[0]}</b><em>{r[1]} / mo</em><i style={{width:`${90-i*14}%`}}/></div>)}</div></div>
       </section>
 
@@ -103,7 +152,7 @@ export default function Home() {
         <div className="device"><div className="devicebar"><i/><span>affikim.com</span></div><div className="site-preview"><div className="preview-nav">AFFIKIM <span>Explore scooters&nbsp;&nbsp;&nbsp; Find a dealer&nbsp;&nbsp;&nbsp; Support</span></div><div className="preview-copy"><small>ENGINEERED FOR LIFE</small><h3>Go anywhere.<br/>Live <em>everywhere.</em></h3><p>Built for the roads you choose—and the life ahead.</p><button>Find your freedom →</button></div><div className="product-art"><div className="wheel w1"/><div className="wheel w2"/><div className="body-shape"/><div className="seat-shape"/></div></div></div>
       </section>
 
-      <section className="journey dark">
+      <section className="journey dark" id="journey">
         <div className="chapter">THE CUSTOMER JOURNEY</div><h2>One connected experience.<br/>From curiosity to confidence.</h2>
         <div className="journey-line">{journey.map((j,i)=><article key={j[1]}><div className="node">{j[0]}</div><h3>{j[1]}</h3><p>{j[2]}</p>{i<4&&<span className="connector"/>}</article>)}</div>
       </section>
@@ -120,7 +169,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ai dark">
+      <section className="ai dark" id="ai">
         <div className="ai-copy"><div className="chapter">AFFI AI · GUIDED DISCOVERY</div><h2>From “I’m not sure”<br/>to “This is the one.”</h2><p>An intelligent product guide that listens first, translates needs into recommendations, and creates a qualified handoff to a dealer.</p><button onClick={()=>{setAiOpen(true);setAiStep(0)}}>Try the live experience <span>↗</span></button></div>
         <div className="phone"><div className="phone-top"/><div className="ai-head"><div className="ai-dot">A</div><div><b>Affi</b><small>YOUR MOBILITY GUIDE</small></div><i/></div><div className="messages"><p>Hello, I’m Affi. I can help you find the perfect scooter for the life you want to live.</p><p className="user">I want something comfortable for longer outdoor trips.</p><p>Wonderful. How important is all-terrain capability?</p><div className="chips"><span>Essential</span><span>Nice to have</span></div></div><div className="typebar">Type your answer… <b>↑</b></div></div>
       </section>
@@ -130,7 +179,7 @@ export default function Home() {
         <div className="phases">{[["01","FOUNDATION","Weeks 1–4","Strategy, research, architecture"],["02","EXPERIENCE","Weeks 5–12","Design system, UX, content"],["03","BUILD","Weeks 13–20","Web, portals, integrations"],["04","GROWTH","Week 21+","Launch, optimize, scale"]].map((p,i)=><article key={p[0]} className={i===0?"on":""}><b>{p[0]}</b><span/><small>{p[1]}</small><h3>{p[2]}</h3><p>{p[3]}</p></article>)}</div>
       </section>
 
-      <section className="calculator dark">
+      <section className="calculator dark" id="calculator">
         <div><div className="chapter">BUSINESS IMPACT MODEL</div><h2>Small shifts.<br/><em>Meaningful growth.</em></h2><p>Model the potential impact of a more effective digital ecosystem.</p></div>
         <div className="calc-card"><label>ANNUAL QUALIFIED VISITORS <b>{orders.toLocaleString()}</b></label><input type="range" min="500" max="5000" step="100" value={orders} onChange={e=>setOrders(+e.target.value)}/><label>AVERAGE CUSTOMER VALUE <b>${aov.toLocaleString()}</b></label><input type="range" min="2000" max="9000" step="100" value={aov} onChange={e=>setAov(+e.target.value)}/><label>CONVERSION LIFT <b>{lift}%</b></label><input type="range" min="5" max="40" value={lift} onChange={e=>setLift(+e.target.value)}/><div className="impact"><small>ESTIMATED ANNUAL OPPORTUNITY</small><strong>${impact.toLocaleString()}</strong><span>Illustrative model · not a guarantee</span></div></div>
       </section>
@@ -144,7 +193,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="closing dark"><div className="aurora"/><div className="closing-mark">A</div><div className="chapter centered">THE NEXT CHAPTER</div><h2>Affikim built the vehicle<br/>for freedom.</h2><p>Let’s build the experience that takes it everywhere.</p><a href="mailto:hello@sparkdigital.com?subject=Let’s%20start%20Project%20Freedom">Start Project Freedom <span>↗</span></a><footer><b>SPARK DIGITAL</b><span>Strategy · Experience · Technology · Growth</span><span>Confidential · August 2026</span></footer></section>
+      {customSlides.map((s,i)=><section id={s.id} key={s.id} className={`custom-slide ${s.dark?"dark":"light"}`}><div className="chapter">{String(sectionList.length+i+1).padStart(2,"0")} · {s.eyebrow}</div><h2>{s.title}</h2><p>{s.body}</p>{editMode&&<button className="remove-slide" onClick={()=>setCustomSlides(customSlides.filter(x=>x.id!==s.id))}>Remove section</button>}</section>)}
+      <section className="closing dark" id="closing"><div className="aurora"/><div className="closing-mark">A</div><div className="chapter centered">THE NEXT CHAPTER</div><h2>Affikim built the vehicle<br/>for freedom.</h2><p>Let’s build the experience that takes it everywhere.</p><a href="mailto:hello@sparkdigital.com?subject=Let’s%20start%20Project%20Freedom">Start Project Freedom <span>↗</span></a><footer><b>SPARK DIGITAL</b><span>Strategy · Experience · Technology · Growth</span><span>Confidential · August 2026</span></footer></section>
 
       {aiOpen && <div className="modal" role="dialog" aria-modal="true" aria-label="Affi AI product finder"><button className="modal-close" onClick={()=>setAiOpen(false)} aria-label="Close">×</button><div className="modal-ai"><div className="ai-dot">A</div><small>AFFI AI · LIVE DEMO</small><h3>{aiStep===0?"Where do you want your scooter to take you?":aiStep===1?"What matters most on the journey?":"Meet your match: Afiscooter S4"}</h3>{aiStep<2?<div className="choices">{(aiStep===0?["Neighborhood adventures","Long outdoor journeys","Everyday errands"]:["All-terrain confidence","Exceptional comfort","Maximum range"]).map(x=><button key={x} onClick={()=>setAiStep(aiStep+1)}>{x}<span>→</span></button>)}</div>:<div className="match"><div className="mini-scooter">A</div><p>Four-wheel stability, long-range comfort and confidence across changing terrain.</p><button onClick={()=>setAiOpen(false)}>Explore the S4 →</button></div>}</div></div>}
     </main>
