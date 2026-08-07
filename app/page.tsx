@@ -151,7 +151,7 @@ export default function Home() {
     <button className="prev-next next" onClick={() => go(Math.min(slideNames.length - 1, activeSlide + 1))} aria-label="Next slide">›</button>
 
     <Slide id={1} className="cover dark-slide">
-      <div className="mountains" /><div className="cover-shade" /><div className="cover-copy">
+      <div className="mountains" /><div className="cover-shade" /><div className="cover-brand"><span>✣</span><b>SPARK<small>DIGITAL</small></b></div><div className="cover-copy">
         <span className="overline">ENTERPRISE DIGITAL TRANSFORMATION PROPOSAL</span>
         <h1 data-edit>PROJECT<br/><em>FREEDOM™</em></h1>
         <p data-edit>Transforming Affikim from a premium scooter manufacturer into the world’s leading digital mobility brand—built around freedom, independence and active living.</p>
@@ -278,7 +278,20 @@ export default function Home() {
   </main>;
 }
 
-function Slide({ id, className = "", children }: { id: number; className?: string; children: React.ReactNode }) { return <section id={`slide-${id}`} className={`slide ${className}`}><div className="page-number">{String(id).padStart(2,"0")}</div>{children}</section>; }
+function Slide({ id, className = "", children }: { id: number; className?: string; children: React.ReactNode }) {
+  const showDataFooter = id >= 3 && id <= 12;
+  return <section id={`slide-${id}`} className={`slide ${className}`} data-slide={id}>
+    <div className="page-number">{String(id).padStart(2,"0")}</div>
+    {children}
+    {showDataFooter && <footer className="data-footer" aria-label="Project Freedom slide footer">
+      <div className="footer-brand"><span className="spark-mark">✣</span><b>SPARK<small>DIGITAL</small></b></div>
+      <div className="footer-project"><strong>PROJECT FREEDOM™</strong><span>Enterprise Digital Transformation Proposal</span></div>
+      <div className="footer-fact"><i>◫</i><b>{id >= 10 ? "SEO & DIGITAL AUDIT" : "PROJECT INTELLIGENCE"}</b><span>{id >= 10 ? "Search, content and competitor analysis" : "Interactive executive proposal"}</span></div>
+      <div className="footer-fact"><i>◉</i><b>{id >= 10 ? "AUDIT STATUS" : "WORKING MODEL"}</b><span>{id >= 10 ? "Validate with connected data" : "Editable assumptions"}</span></div>
+      <div className="footer-affikim"><b>AFIKIM</b><small>ELECTRIC VEHICLES</small></div>
+    </footer>}
+  </section>;
+}
 function SlideTitle({ number, title, subtitle }: { number: string; title: string; subtitle: string }) { return <header className="slide-title"><span>{number}</span><h2 data-edit>{title}</h2><p data-edit>{subtitle}</p></header>; }
 function Panel({ title, wide = false, children }: { title: string; wide?: boolean; children: React.ReactNode }) { return <article className={`panel ${wide ? "wide" : ""}`}><h3>{title}</h3><div>{children}</div></article>; }
 function Checklist({ items }: { items: string[] }) { return <div className="checklist">{items.map((item,index) => <p key={item}><span className={index > 5 ? "warn" : "good"}>{index > 5 ? "!" : "✓"}</span>{item}<b>{index > 5 ? (index === 7 ? "Partial" : "Improve") : "Good"}</b></p>)}</div>; }
