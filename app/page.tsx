@@ -44,6 +44,14 @@ const websiteConcepts = [
   { name: "Lifestyle premium", image: "/assets/website-concept-lifestyle.png", tag: "Clean, aspirational, product-first" },
 ];
 
+const industryTrends = [
+  { icon: "◎", title: "Aging population", copy: "The 65+ population is growing globally, increasing demand for mobility solutions." },
+  { icon: "✈", title: "Active lifestyles", copy: "Seniors are traveling more, staying active longer and protecting their independence." },
+  { icon: "□", title: "Digital shift", copy: "Customers research, compare and expect to begin their purchase journey online." },
+  { icon: "♢", title: "Safety & reliability", copy: "Expectations for quality, comfort and long-term reliability have never been higher." },
+  { icon: "✣", title: "Technology integration", copy: "AI, connected support and smarter guidance are becoming table stakes." },
+];
+
 export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [railOpen, setRailOpen] = useState(false);
@@ -51,6 +59,7 @@ export default function Home() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [product, setProduct] = useState(3);
   const [persona, setPersona] = useState(0);
+  const [trend, setTrend] = useState(0);
   const [capability, setCapability] = useState(0);
   const [snapshot, setSnapshot] = useState(0);
   const [journeyFuture, setJourneyFuture] = useState(false);
@@ -186,7 +195,8 @@ export default function Home() {
 
     <Slide id={3} className="white-slide"><SlideTitle number="03" title="About Affikim" subtitle="45+ years of engineering excellence." />
       <div className="about-layout"><div><p className="lead" data-edit>Founded in 1978 and connected to Kibbutz Afikim in Israel’s Jordan Valley, Affikim has spent more than four decades designing and manufacturing premium mobility scooters for independence, active living and everyday adventure.</p><div className="heritage-grid">{[["♢","Heritage","Established in 1978"],["⚙","Engineering","In-house R&D"],["◎","Global reach","International dealer network"],["♡","Lifetime support","Long-term service"]].map(item => <button key={item[1]} onClick={() => show(item[1], item[2])}><span>{item[0]}</span><b>{item[1]}</b><small>{item[2]}</small></button>)}</div></div><div className="about-visual"><div className="sun"/><img src="/assets/afiscooter-s4.png" alt="Afiscooter S4"/></div></div>
-      <div className="product-strip">{products.map((item,index) => <button className={product === index ? "active" : ""} key={item.name} onClick={() => { setProduct(index); show(item.name, item.copy, item.stats.join(" · ")); }}><b>{item.name}</b><img src={item.image} alt={item.name}/><small>{item.type}</small></button>)}</div>
+      <div className="product-strip">{products.map((item,index) => <button className={product === index ? "active" : ""} key={item.name} onClick={() => setProduct(index)}><b>{item.name}</b><img src={item.image} alt={item.name}/><small>{item.type}</small></button>)}</div>
+      <div className="product-inline-detail" aria-live="polite"><div><small>SELECTED PRODUCT</small><h3>{products[product].name}</h3><p>{products[product].copy}</p></div><div>{products[product].stats.map(stat => <span key={stat}>✓ {stat}</span>)}</div><button onClick={() => go(13)}>Explore interactive product experience →</button></div>
     </Slide>
 
     <Slide id={4} className="white-slide"><SlideTitle number="04" title="The Market Opportunity" subtitle="A large, growing and underserved market." />
@@ -194,7 +204,7 @@ export default function Home() {
     </Slide>
 
     <Slide id={5} className="white-slide"><SlideTitle number="05" title="Industry Trends" subtitle="The future of mobility is here." />
-      <div className="trends-layout"><div><p className="lead">Consumers expect premium experiences, digital convenience and brands that understand their lifestyle and needs.</p><div className="trend-icons">{[["◎","Aging population"],["✈","Active lifestyles"],["□","Digital shift"],["♢","Safety & reliability"],["✣","Technology integration"]].map(item => <button key={item[1]} onClick={() => show(item[1], "This trend increases the value of a connected, customer-centered digital platform for Affikim.")}><span>{item[0]}</span><b>{item[1]}</b></button>)}</div><blockquote className="image-quote"><span>“</span><p>The brands that win will combine world-class products with world-class digital experiences.</p></blockquote></div><div className="old-new"><h3>Digital transformation is no longer optional</h3><div className="comparison-toggle"><div><b>THE OLD WAY</b><article><span>▤</span><h4>Brochure sites</h4><p>Static product information and dealer handoffs limit growth.</p></article>{["Limited online presence","No digital customer journey","Manual dealer processes"].map(x => <p key={x}>× {x}</p>)}</div><div><b>THE NEW WAY</b><article className="new"><span>▣</span><h4>Connected platform</h4><p>Guidance, portals and data create a continuous relationship.</p></article>{["Digital-first experience","Seamless customer journey","Data-driven dealer success"].map(x => <p key={x}>✓ {x}</p>)}</div></div></div></div>
+      <div className="trends-layout"><div><p className="lead">The mobility scooter industry is being reshaped by powerful trends. Consumers expect premium experiences, digital convenience and brands that understand their lifestyle and needs.</p><div className="trend-icons">{industryTrends.map((item,index) => <button className={trend === index ? "active" : ""} key={item.title} onClick={() => setTrend(index)}><span>{item.icon}</span><b>{item.title}</b><p>{item.copy}</p></button>)}</div><div className="trend-focus" aria-live="polite"><span>{industryTrends[trend].icon}</span><div><small>WHY THIS MATTERS</small><h3>{industryTrends[trend].title}</h3><p>{industryTrends[trend].copy} This creates a clear opportunity for Affikim to lead with a connected, customer-centered platform.</p></div></div><blockquote className="image-quote"><span>“</span><p>The brands that win will combine world-class products with world-class digital experiences.</p></blockquote></div><div><div className="old-new"><h3>Digital transformation is no longer optional</h3><p className="old-new-intro">Leading brands are investing in experiences that attract, convert and retain customers.</p><div className="comparison-toggle"><div><b>THE OLD WAY</b><article><span>▤</span><h4>Brochure sites</h4><p>Static product information and dealer handoffs limit growth.</p></article>{["Limited online presence","No digital customer journey","Manual dealer processes"].map(x => <p key={x}>× {x}</p>)}</div><div><b>THE NEW WAY</b><article className="new"><span>▣</span><h4>Connected platform</h4><p>Guidance, portals and data create a continuous relationship.</p></article>{["Digital-first experience","Seamless customer journey","Data-driven dealer success"].map(x => <p key={x}>✓ {x}</p>)}</div></div></div><div className="foundation-callout"><span>★</span><div><h3>AFFIKIM HAS THE FOUNDATION.<br/>DIGITAL WILL UNLOCK THE FUTURE.</h3><p>Affikim can become the most trusted, most chosen and most loved mobility brand in the world.</p></div></div></div></div>
     </Slide>
 
     <Slide id={6} className="white-slide"><SlideTitle number="06" title="Current Digital State Assessment" subtitle="Where Affikim stands today." />
@@ -204,7 +214,7 @@ export default function Home() {
         ["◎","Dealer experience","Dealer handoff","Locator exists; portal and workflow opportunity."], ["○","Customer portal","Not available","No owner account for registration and service."],
         ["✣","AI scooter advisor","Not available","No guided product selection."], ["⌕","Search & SEO","Developing","Content depth and authority opportunity."],
         ["◉","International","Basic","Country and language structure exists."], ["↗","Analytics & data","Validate","Requires measurement access."],
-      ].map((item,index) => <button className={capability === index ? "active" : ""} key={item[1]} onClick={() => { setCapability(index); show(item[1], item[3], item[2]); }}><span>{item[0]}</span><b>{item[1]}</b><strong>{item[2]}</strong><p>{item[3]}</p></button>)}</div>
+      ].map((item,index) => <button className={capability === index ? "active" : ""} key={item[1]} onClick={() => setCapability(index)}><span>{item[0]}</span><b>{item[1]}</b><strong>{item[2]}</strong><p>{item[3]}</p></button>)}</div>
     </Slide>
 
     <Slide id={7} className="white-slide"><SlideTitle number="07" title="UX & Website Audit" subtitle="Honest assessment. Clear opportunities." />
@@ -287,7 +297,7 @@ export default function Home() {
 
     <Slide id={20} className="final-slide dark-slide"><div className="mountains"/><div className="cover-shade"/><div className="final-copy"><span className="overline">THE NEXT CHAPTER</span><h2 data-edit>The Future of Mobility<br/>Starts Here.</h2><p data-edit>Affikim built the vehicle for freedom. Together, we’ll build the digital experience that takes it everywhere.</p><div><a href="mailto:hello@sparkdigital.com?subject=Approve%20Project%20Freedom">Approve Project Freedom <span>→</span></a><button onClick={() => go(0)}>Return to beginning</button></div></div><img src="/assets/afiscooter-s4.png" alt="Afiscooter S4"/><footer><b>SPARK DIGITAL</b><span>PROJECT FREEDOM™</span><span>Confidential · August 2026</span></footer></Slide>
 
-    {detail && <div className="modal" role="dialog" aria-modal="true" onClick={() => setDetail(null)}><article onClick={event => event.stopPropagation()}><button onClick={() => setDetail(null)}>×</button><small>PROJECT FREEDOM · DETAIL</small><h3>{detail.title}</h3><p>{detail.body}</p>{detail.note && <div>ⓘ {detail.note}</div>}<span>Click outside to close</span></article></div>}
+    {detail && <aside className="insight-drawer" role="dialog" aria-label={`${detail.title} supporting detail`}><button className="drawer-close" onClick={() => setDetail(null)} aria-label="Close supporting detail">×</button><small>SUPPORTING DETAIL</small><h3>{detail.title}</h3><p>{detail.body}</p>{detail.note && <div className="drawer-note">ⓘ {detail.note}</div>}<div className="drawer-actions"><button onClick={() => { setEditMode(true); setDetail(null); }}>Edit this content</button><button onClick={() => setDetail(null)}>Continue presentation →</button></div></aside>}
   </main>;
 }
 
