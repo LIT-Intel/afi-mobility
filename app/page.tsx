@@ -37,6 +37,13 @@ const seoKeywords = [
   ["mobility scooter near me", "Local", 58], ["heavy duty mobility scooter", "Commercial", 52],
 ];
 
+const websiteConcepts = [
+  { name: "Direction overview", image: "/assets/website-concepts-overview.png", tag: "Three premium directions" },
+  { name: "Trusted & modern", image: "/assets/website-concept-trusted.png", tag: "Bright, credible, conversion-led" },
+  { name: "Performance driven", image: "/assets/website-concept-performance.png", tag: "Bold, cinematic, high impact" },
+  { name: "Lifestyle premium", image: "/assets/website-concept-lifestyle.png", tag: "Clean, aspirational, product-first" },
+];
+
 export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [railOpen, setRailOpen] = useState(false);
@@ -52,6 +59,8 @@ export default function Home() {
   const [seoView, setSeoView] = useState<"traffic" | "authority" | "keywords">("traffic");
   const [competitor, setCompetitor] = useState(0);
   const [reveal, setReveal] = useState(66);
+  const [visionMode, setVisionMode] = useState<"concepts" | "comparison">("concepts");
+  const [concept, setConcept] = useState(0);
   const [portal, setPortal] = useState<"dealer" | "owner">("dealer");
   const [phase, setPhase] = useState(0);
   const [visitors, setVisitors] = useState(34000);
@@ -233,7 +242,11 @@ export default function Home() {
     </Slide>
 
     <Slide id={13} className="white-slide"><SlideTitle number="13" title="The Website Vision" subtitle="From manufacturer brochure to digital growth platform." />
-      <div className="reveal-stage"><div className="before" style={{clipPath:`inset(0 ${100-reveal}% 0 0)`}}><label>PROJECT FREEDOM</label><WebsiteMock future/></div><div className="after"><label>CURRENT EXPERIENCE</label><WebsiteMock current/></div><input aria-label="Drag to compare current and future website" type="range" min="8" max="92" value={reveal} onChange={e => setReveal(+e.target.value)}/><i style={{left:`${reveal}%`}}><span>↔</span></i></div>
+      <div className="vision-mode" role="tablist" aria-label="Website vision views"><button className={visionMode === "concepts" ? "active" : ""} onClick={() => setVisionMode("concepts")}>Website concepts</button><button className={visionMode === "comparison" ? "active" : ""} onClick={() => setVisionMode("comparison")}>Current vs. future</button></div>
+      {visionMode === "concepts" ? <div className="concept-gallery">
+        <div className="concept-tabs">{websiteConcepts.map((item,index) => <button className={concept === index ? "active" : ""} key={item.name} onClick={() => setConcept(index)}><span>{String(index + 1).padStart(2,"0")}</span><b data-edit>{item.name}</b><small>{item.tag}</small></button>)}</div>
+        <div className="concept-stage"><img key={websiteConcepts[concept].image} src={websiteConcepts[concept].image} alt={`${websiteConcepts[concept].name} Affikim website concept`}/><div><span>DESIGN CONCEPT {String(concept + 1).padStart(2,"0")}</span><b>{websiteConcepts[concept].name}</b><a href={websiteConcepts[concept].image} target="_blank" rel="noreferrer">Open full concept ↗</a></div></div>
+      </div> : <div className="reveal-stage"><div className="before" style={{clipPath:`inset(0 ${100-reveal}% 0 0)`}}><label>PROJECT FREEDOM</label><WebsiteMock future/></div><div className="after"><label>CURRENT EXPERIENCE</label><WebsiteMock current/></div><input aria-label="Drag to compare current and future website" type="range" min="8" max="92" value={reveal} onChange={e => setReveal(+e.target.value)}/><i style={{left:`${reveal}%`}}><span>↔</span></i></div>}
       <div className="vision-features">{[["✣","Immersive storytelling"],["⌕","Guided product finder"],["⇄","Model comparison"],["⌖","Intelligent dealer routing"],["◎","Personalized journeys"],["↗","Measured conversion"]].map(item => <button key={item[1]} onClick={() => show(item[1], "A core capability in the proposed digital experience.")}><span>{item[0]}</span>{item[1]}</button>)}</div>
     </Slide>
 
