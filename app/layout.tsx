@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Project Freedom™ | Spark Digital × Affikim",
-  description: "A digital transformation proposal for Affikim by Spark Digital.",
+  title: "Project Freedom™ | Affikim Digital Platform",
+  description: "Interactive Project Freedom proposal, Performance Driven AFI Mobility website, and AFI Intel operations demo.",
   metadataBase: new URL("https://affikim-project-freedom.vraymond43.chatgpt.site"),
   openGraph: {
-    title: "Project Freedom™ | Spark Digital × Affikim",
-    description: "An interactive enterprise digital transformation proposal for Affikim.",
-    images: [{ url: "/og.png", width: 1733, height: 907, alt: "Project Freedom interactive proposal" }],
+    title: "Project Freedom™ | Affikim Digital Platform",
+    description: "Explore the Affikim digital transformation proposal, public mobility experience, and connected operations platform.",
+    images: [{ url: "/og.png", width: 1733, height: 907, alt: "Project Freedom interactive platform" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Project Freedom™ | Spark Digital × Affikim",
-    description: "An interactive enterprise digital transformation proposal for Affikim.",
+    title: "Project Freedom™ | Affikim Digital Platform",
+    description: "A connected digital mobility and operations experience for Affikim.",
     images: ["/og.png"],
   },
   icons: { icon: "/favicon.svg" },
