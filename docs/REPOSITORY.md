@@ -42,8 +42,7 @@ The primary demo must persist one connected story: public dealer application →
 ## Open decisions
 
 - Final hosting topology for the public website and protected Intel app.
-- Supabase project ownership and environment separation.
+- Production-versus-preview environment separation for the connected `afi-mobility` Supabase project (`qavmvrfcqtlsfssdzlmw`).
 - Authentication provider configuration for production versus demo.
 - Final AFI brand asset licensing and official product-data source.
 - Whether the proposal remains in this repo long-term or moves to `apps/proposal` after the platform entrypoints are live.
-
