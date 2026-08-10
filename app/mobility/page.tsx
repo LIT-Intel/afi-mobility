@@ -4,7 +4,9 @@ import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { dealers, products } from "../demo/data";
 import { useDemoStore } from "../demo/store";
+import AffiAi from "./AffiAi";
 import styles from "./mobility.module.css";
+import motion from "./motion.module.css";
 
 const familyOptions = ["All", "S Series", "C Series", "SE Series"] as const;
 
@@ -71,8 +73,8 @@ export default function MobilityDemo() {
       <div className={styles.headerActions}><button aria-label="Search" onClick={() => setDetail({eyebrow:"AFI MOBILITY SEARCH",title:"Find what moves you.",body:"Use the product range, dealer network and owner resources to move directly to the right next step.",bullets:["Compare all seven Afiscooter models","Locate an authorized dealer","Open manuals, warranty and service resources"]})}>Search</button><Link href="/intel">Dealer login</Link></div>
     </header>
 
-    <section className={styles.hero}>
-      <div className={styles.heroGrid}/><div className={styles.heroGlow}/>
+    <section className={`${styles.hero} ${motion.heroMotion}`}>
+      <div className={styles.heroGrid}/><div className={`${styles.heroGlow} ${motion.pulse}`}/>
       <div className={styles.heroCopy}>
         <span className={styles.eyebrow}>Premium mobility. Built for life.</span>
         <h1>FREEDOM<br/><em>REDEFINED.</em></h1>
@@ -80,21 +82,21 @@ export default function MobilityDemo() {
         <div className={styles.heroButtons}><a className={styles.primary} href="#products">Explore scooters <span>→</span></a><a className={styles.secondary} href="#dealers">Find a dealer</a></div>
         <div className={styles.heroTrust}><span><b>45+</b> years engineering</span><span><b>70+</b> countries served</span><span><b>365</b> days of freedom</span></div>
       </div>
-      <div className={styles.heroProduct}><div className={styles.speedLines}/><img src="/assets/afiscooter-s4.png" alt="Afiscooter S4 mobility scooter"/><span className={styles.modelTag}>AFISCOOTER S4<small>Flagship outdoor performance</small></span></div>
+      <div className={styles.heroProduct}><div className={`${styles.speedLines} ${motion.drift}`}/><img className={motion.floatProduct} src="/assets/afiscooter-s4.png" alt="Afiscooter S4 mobility scooter"/><span className={styles.modelTag}>AFISCOOTER S4<small>Flagship outdoor performance</small></span></div>
       <div className={styles.scrollCue}>Scroll to explore <span>↓</span></div>
     </section>
 
-    <section className={styles.performanceBar} aria-label="Affikim performance principles">
+    <section className={`${styles.performanceBar} ${motion.rise}`} aria-label="Affikim performance principles">
       {[['01','All-terrain confidence'],['02','Premium orthopedic comfort'],['03','Engineered durability'],['04','Worldwide support']].map(item => <div key={item[0]}><span>{item[0]}</span><b>{item[1]}</b></div>)}
     </section>
 
     <section id="products" className={styles.productsSection}>
       <div className={styles.sectionHead}><div><span className={styles.blueEyebrow}>THE RANGE</span><h2>Built for every kind of freedom.</h2></div><p>Compare product families and explore the platform that best matches the life you want to lead.</p></div>
       <div className={styles.familyTabs}>{familyOptions.map(option => <button className={family === option ? styles.active : ""} onClick={() => setFamily(option)} key={option}>{option}</button>)}</div>
-      <div className={styles.productGrid}>{filtered.map(item => <button className={`${styles.productCard} ${selected.id === item.id ? styles.selected : ""}`} key={item.id} onClick={() => setSelected(item)}><span>{item.family}</span><img src={item.image} alt={item.model}/><div><h3>{item.model}</h3><p>{item.position}</p><b>Explore model <i>→</i></b></div></button>)}</div>
+      <div className={styles.productGrid}>{filtered.map(item => <button className={`${styles.productCard} ${motion.reveal} ${selected.id === item.id ? styles.selected : ""}`} key={item.id} onClick={() => setSelected(item)}><span>{item.family}</span><img src={item.image} alt={item.model}/><div><h3>{item.model}</h3><p>{item.position}</p><b>Explore model <i>→</i></b></div></button>)}</div>
     </section>
 
-    <section className={styles.productFocus}>
+    <section id="selected-model" className={styles.productFocus}>
       <div className={styles.focusVisual}><span>{selected.family}</span><img key={selected.image} src={selected.image} alt={selected.model}/><div className={styles.orbit}/></div>
       <div className={styles.focusCopy}><span className={styles.blueEyebrow}>SELECTED PLATFORM</span><h2>{selected.model}</h2><h3>{selected.fit}</h3><p>{selected.position} Every surface, control and support point is considered around rider confidence.</p><ul>{selected.capabilities.map(item => <li key={item}><span>+</span>{item}</li>)}</ul><div><button className={styles.primary} onClick={() => document.getElementById("dealers")?.scrollIntoView({behavior:"smooth"})}>Find this model nearby</button><button className={styles.textButton} onClick={() => setDetail({eyebrow:selected.family.toUpperCase(),title:`Request ${selected.model} information`,body:`A mobility specialist can prepare availability, configuration and local service options for the ${selected.model}.`,bullets:[...selected.capabilities,"Local dealer consultation"]})}>Request information →</button></div></div>
     </section>
@@ -115,7 +117,9 @@ export default function MobilityDemo() {
 
     <section id="support" className={styles.supportSection}><div><span className={styles.blueEyebrow}>OWNER SUPPORT</span><h2>Support that moves with you.</h2></div><div className={styles.supportCards}>{Object.keys(supportDetails).map((item,index) => <button key={item} onClick={() => setDetail(supportDetails[item])}><span>{String(index+1).padStart(2,'0')}</span><b>{item}</b><i>→</i></button>)}</div></section>
 
-    <footer className={styles.footer}><div className={styles.brand}><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Performance. Comfort. Freedom.</p><div><Link href="/">Project Freedom proposal</Link><Link href="/intel">AFI Intel demo</Link></div><small>Phase 0 demonstration · Synthetic dealer information</small></footer>
+    <footer className={styles.footer}><div className={styles.brand}><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Performance. Comfort. Freedom.</p><div><Link href="/mobility-lifestyle">Lifestyle Premium concept</Link><Link href="/">Project Freedom proposal</Link><Link href="/intel">AFI Intel demo</Link></div><small>Phase 0 demonstration · Synthetic dealer information</small></footer>
+
+    <AffiAi onSelectProduct={setSelected} onFindDealer={() => document.getElementById("dealers")?.scrollIntoView({behavior:"smooth"})}/>
 
     {detail && <div className={styles.modalBackdrop} onMouseDown={event => { if(event.target === event.currentTarget) setDetail(null); }}><section className={`${styles.dealerModal} ${styles.infoModal}`} role="dialog" aria-modal="true" aria-labelledby="info-title"><header><div><span>{detail.eyebrow}</span><h2 id="info-title">{detail.title}</h2></div><button onClick={() => setDetail(null)} aria-label="Close">×</button></header><div className={styles.infoBody}><p>{detail.body}</p><ul>{detail.bullets.map(item => <li key={item}><span>✓</span>{item}</li>)}</ul><div><button className={styles.primary} onClick={() => { setDetail(null); document.getElementById("dealers")?.scrollIntoView({behavior:"smooth"}); }}>Connect with a dealer →</button><button className={styles.textButton} onClick={() => setDetail(null)}>Close</button></div></div></section></div>}
     {showDealerForm && <div className={styles.modalBackdrop} onMouseDown={event => { if(event.target === event.currentTarget) setShowDealerForm(false); }}><section className={styles.dealerModal} role="dialog" aria-modal="true" aria-labelledby="dealer-title"><header><div><span>AFI MOBILITY · DEALER NETWORK</span><h2 id="dealer-title">Become an authorized dealer.</h2></div><button onClick={() => setShowDealerForm(false)} aria-label="Close">×</button></header><div className={styles.steps}><span className={formStep >= 1 ? styles.done : ""}>1 Company</span><i/><span className={formStep >= 2 ? styles.done : ""}>2 Contact</span><i/><span className={formStep >= 3 ? styles.done : ""}>3 Complete</span></div>{formStep === 1 ? <div className={styles.formStep}><label>Company name<input id="company-step" defaultValue="Atlanta Mobility Solutions"/></label><label>Company website<input defaultValue="https://atlanta-mobility.example"/></label><div><label>Number of locations<select defaultValue="2"><option>1</option><option>2</option><option>3+</option></select></label><label>Territory<input defaultValue="Greater Atlanta, Georgia"/></label></div><label>Service capability<textarea defaultValue="Full showroom, delivery, product setup and in-house service"/></label><button className={styles.primary} onClick={() => setFormStep(2)}>Continue to contact →</button></div> : formStep === 2 ? <form onSubmit={submitDealer} className={styles.formStep}><input type="hidden" name="company" value={(document.getElementById("company-step") as HTMLInputElement)?.value || "Atlanta Mobility Solutions"} readOnly/><input type="hidden" name="territory" value="Greater Atlanta, Georgia" readOnly/><input type="hidden" name="locations" value="2" readOnly/><input type="hidden" name="capability" value="Full showroom, delivery and service" readOnly/><div><label>Primary contact<input required name="contact" defaultValue="Jordan Ellis"/></label><label>Business email<input required type="email" name="email" defaultValue="jordan@demo.example"/></label></div><label>Phone<input required name="phone" defaultValue="(404) 555-0188"/></label><label>Tell us about your business<textarea defaultValue="We serve active adults throughout metro Atlanta and are expanding our premium mobility showroom."/></label><footer><button type="button" className={styles.textButton} onClick={() => setFormStep(1)}>← Back</button><button className={styles.primary} type="submit">Submit application →</button></footer></form> : <div className={styles.successState}><span>✓</span><h3>Application received.</h3><p>Your demo application <b>{submitted}</b> is now visible in the AFI Intel Dealer Pipeline.</p><small>{syncStatus === "syncing" ? "Syncing to the AFI demo data platform..." : syncStatus === "synced" ? "Synced to the AFI demo data platform" : "Saved to this presentation session"}</small><div><Link className={styles.primary} href="/intel?module=Dealers">Open AFI Intel →</Link><button className={styles.textButton} onClick={() => setShowDealerForm(false)}>Return to website</button></div></div>}</section></div>}

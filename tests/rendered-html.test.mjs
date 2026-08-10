@@ -27,7 +27,11 @@ test("server-renders the Project Freedom proposal", async () => {
 });
 
 test("server-renders the Performance Driven mobility site", async () => {
-  await expectPage("/mobility", [/FREEDOM/, /REDEFINED/, /Built for every kind of freedom/, /Become an authorized dealer/]);
+  await expectPage("/mobility", [/FREEDOM/, /REDEFINED/, /Built for every kind of freedom/, /Become an authorized dealer/, /Ask Affi AI/, /Performance Driven/]);
+});
+
+test("server-renders the Lifestyle Premium mobility site", async () => {
+  await expectPage("/mobility-lifestyle", [/Designed for/, /Built for/, /Freedom looks different for everyone/, /Ask Affi AI/, /Lifestyle Premium/]);
 });
 
 test("server-renders the AFI Intel operations portal", async () => {

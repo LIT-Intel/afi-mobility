@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import DemoSwitcher from "./components/DemoSwitcher";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Project Freedom™ | Affikim Digital Platform",
   description: "Interactive Project Freedom proposal, Performance Driven AFI Mobility website, and AFI Intel operations demo.",
-  metadataBase: new URL("https://affikim-project-freedom.vraymond43.chatgpt.site"),
+  metadataBase: new URL("https://afi-mobility.vercel.app"),
   openGraph: {
     title: "Project Freedom™ | Affikim Digital Platform",
     description: "Explore the Affikim digital transformation proposal, public mobility experience, and connected operations platform.",
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><DemoSwitcher/>{children}</body></html>;
 }
