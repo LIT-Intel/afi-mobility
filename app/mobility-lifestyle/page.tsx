@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { products } from "../demo/data";
 import AffiAi from "../mobility/AffiAi";
@@ -29,9 +28,9 @@ export default function LifestylePremium() {
 
   return <main className={styles.site}>
     <header className={styles.header}>
-      <Link href="/mobility-lifestyle" className={styles.brand}><span>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></Link>
+      <a href="/mobility-lifestyle" className={styles.brand}><span>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></a>
       <nav><a href="#range">Scooters</a><a href="#story">Why Affikim</a><a href="#lifestyle-dealers">Find a dealer</a><a href="#support">Support</a></nav>
-      <Link className={styles.conceptLink} href="/mobility">View Performance concept</Link>
+      <a className={styles.conceptLink} href="/mobility">View Performance concept</a>
     </header>
 
     <section className={styles.hero}>
@@ -81,7 +80,7 @@ export default function LifestylePremium() {
 
     <section id="support" className={styles.support}><div><span>OWNER CARE</span><h2>Here for every mile.</h2></div><div>{["Product manuals","Warranty resources","Service & maintenance","Contact support"].map((item,index) => <button key={item}><span>{String(index+1).padStart(2,"0")}</span>{item}<i>→</i></button>)}</div></section>
 
-    <footer className={styles.footer}><div className={styles.brand}><span>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Designed for life. Built for you.</p><nav><Link href="/mobility">Performance concept</Link><Link href="/">Project Freedom proposal</Link><Link href="/intel">AFI Intel portal</Link></nav></footer>
+    <footer className={styles.footer}><div className={styles.brand}><span>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Designed for life. Built for you.</p><nav><a href="/mobility">Performance concept</a><a href="/">Project Freedom proposal</a><a href="/intel">AFI Intel portal</a></nav></footer>
     <AffiAi onSelectProduct={chooseProduct} onFindDealer={findDealer}/>
   </main>;
 }

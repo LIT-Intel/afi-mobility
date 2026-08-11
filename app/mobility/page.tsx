@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { ComponentProps, FormEvent, useMemo, useState } from "react";
 import { dealers, products } from "../demo/data";
 import { useDemoStore } from "../demo/store";
 import AffiAi from "./AffiAi";
@@ -11,6 +10,8 @@ import motion from "./motion.module.css";
 const familyOptions = ["All", "S Series", "C Series", "SE Series"] as const;
 
 type InfoDetail = { eyebrow: string; title: string; body: string; bullets: string[] };
+
+function Link(props: ComponentProps<"a">) { return <a {...props}/>; }
 
 const supportDetails: Record<string, InfoDetail> = {
   "Product manuals": { eyebrow: "OWNER LIBRARY", title: "Product manuals", body: "Choose an Afiscooter family to view the correct owner, safety and charging resources.", bullets: ["S Series owner and safety guides", "C Series setup and maintenance guides", "SE Series travel and charging guide"] },
@@ -65,12 +66,12 @@ export default function MobilityDemo() {
 
   return <main className={styles.site}>
     <header className={styles.header}>
-      <Link href="/mobility" className={styles.brand} aria-label="AFI Mobility home"><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></Link>
+      <a href="/mobility" className={styles.brand} aria-label="AFI Mobility home"><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></a>
       <button className={styles.menuButton} onClick={() => setMenuOpen(value => !value)} aria-expanded={menuOpen}>Menu</button>
       <nav className={menuOpen ? styles.open : ""}>
         <a href="#products">Scooters</a><a href="#engineering">Why Affikim</a><a href="#dealers">Dealers</a><a href="#support">Support</a>
       </nav>
-      <div className={styles.headerActions}><button aria-label="Search" onClick={() => setDetail({eyebrow:"AFI MOBILITY SEARCH",title:"Find what moves you.",body:"Use the product range, dealer network and owner resources to move directly to the right next step.",bullets:["Compare all seven Afiscooter models","Locate an authorized dealer","Open manuals, warranty and service resources"]})}>Search</button><Link href="/intel">Dealer login</Link></div>
+      <div className={styles.headerActions}><button aria-label="Search" onClick={() => setDetail({eyebrow:"AFI MOBILITY SEARCH",title:"Find what moves you.",body:"Use the product range, dealer network and owner resources to move directly to the right next step.",bullets:["Compare all seven Afiscooter models","Locate an authorized dealer","Open manuals, warranty and service resources"]})}>Search</button><a href="/intel">Dealer login</a></div>
     </header>
 
     <section className={`${styles.hero} ${motion.heroMotion}`}>
@@ -117,7 +118,7 @@ export default function MobilityDemo() {
 
     <section id="support" className={styles.supportSection}><div><span className={styles.blueEyebrow}>OWNER SUPPORT</span><h2>Support that moves with you.</h2></div><div className={styles.supportCards}>{Object.keys(supportDetails).map((item,index) => <button key={item} onClick={() => setDetail(supportDetails[item])}><span>{String(index+1).padStart(2,'0')}</span><b>{item}</b><i>→</i></button>)}</div></section>
 
-    <footer className={styles.footer}><div className={styles.brand}><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Performance. Comfort. Freedom.</p><div><Link href="/mobility-lifestyle">Lifestyle Premium concept</Link><Link href="/">Project Freedom proposal</Link><Link href="/intel">AFI Intel demo</Link></div><small>Phase 0 demonstration · Synthetic dealer information</small></footer>
+    <footer className={styles.footer}><div className={styles.brand}><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></div><p>Performance. Comfort. Freedom.</p><div><a href="/mobility-lifestyle">Lifestyle Premium concept</a><a href="/">Project Freedom proposal</a><a href="/intel">AFI Intel demo</a></div><small>Phase 0 demonstration · Synthetic dealer information</small></footer>
 
     <AffiAi onSelectProduct={setSelected} onFindDealer={() => document.getElementById("dealers")?.scrollIntoView({behavior:"smooth"})}/>
 
