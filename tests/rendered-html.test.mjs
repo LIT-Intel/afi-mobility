@@ -37,3 +37,5 @@ test("server-renders the Lifestyle Premium mobility site", async () => {
 test("server-renders the AFI Intel operations portal", async () => {
   await expectPage("/intel", [/AFI INTEL/, /Command Center/, /Inventory/, /Purchasing/, /Intelligence/]);
 });
+
+ test("server-renders distributor demo entry", async () => { await expectPage("/distributors", [/AUTHORIZED DISTRIBUTOR NETWORK/, /Welcome back/, /Enter distributor demo/, /No real credentials|no real credentials/]); });
