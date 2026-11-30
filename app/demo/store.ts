@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { baseApplications, baseInventory, baseOrders, basePOs, baseVendors, type DealerApplication, type DemoInventory, type DemoOrder, type DemoPO, type DemoVendor } from "./data";
 
+import {placeDemoOrder, type CommerceOrder, type CartLine, type Method} from "./commerce";
+
 export type DemoState = {
+  commerceOrders?: CommerceOrder[];
   applications: DealerApplication[];
   orders: DemoOrder[];
   inventory: DemoInventory[];
@@ -13,6 +16,7 @@ export type DemoState = {
 };
 
 const initialState: DemoState = {
+  commerceOrders: [],
   applications: baseApplications,
   orders: baseOrders,
   inventory: baseInventory,
@@ -78,5 +82,10 @@ export function useDemoStore() {
     }),
   }), [state.applications.length]);
 
-  return { state, ready, ...api };
+  function checkout(lines:CartLine[],method:Method){
+    const id="SO-"+crypto.randomUUID().slice(0,8).toUpperCase();
+    const next=placeDemoOrder(state,lines,method,id,new Date().toLocaleDateString("en-US"));
+    window.localStorage.setItem(key,JSON.stringify(next));setState(next);return id;
+  }
+  return { state, ready, checkout, ...api };
 }
