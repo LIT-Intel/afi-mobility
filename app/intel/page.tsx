@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { revenueTrend, shipments } from "../demo/data";
 import { useDemoStore } from "../demo/store";
 import styles from "./intel.module.css";
+import Portfolio from "./Portfolio";
 
-const modules = ["Command Center", "Orders", "Inventory", "Purchasing", "Vendors", "Dealers", "Shipping", "Accounting", "Intelligence"] as const;
+const modules = ["Command Center", "Orders", "Inventory", "Purchasing", "Vendors", "Dealers", "Shipping", "Accounting", "Intelligence", "Products", "Credit Risk"] as const;
 type Module = (typeof modules)[number];
 const personas = ["Executive", "Operations", "Purchasing", "Warehouse", "Accounting", "Vendor"];
 
@@ -34,10 +35,10 @@ export default function IntelDemo() {
     const available = state.inventory.reduce((sum, item) => sum + Math.max(0, item.onHand - item.allocated - item.damaged), 0);
     return [
       { name: "Revenue MTD", value: money(state.orders.reduce((sum,item) => sum + item.value, 0)), delta: "+12.8%", tone: "blue" },
-      { name: "Open orders", value: String(openOrders.length + 37), delta: "8 need action", tone: "navy" },
-      { name: "Available units", value: String(available), delta: "Across 6 SKUs", tone: "green" },
+      { name: "Open orders", value: String(openOrders.length), delta: "8 need action", tone: "navy" },
+      { name: "Available units", value: String(available), delta: `Across ${state.inventory.length} SKUs`, tone: "green" },
       { name: "Inventory value", value: "$2.84M", delta: "+4.2% vs plan", tone: "navy" },
-      { name: "Open POs", value: String(state.purchaseOrders.length + 25), delta: "$306K committed", tone: "amber" },
+      { name: "Open POs", value: String(state.purchaseOrders.filter(p=>p.status!=="RECEIVED").length), delta: "$306K committed", tone: "amber" },
       { name: "In transit", value: "4", delta: "2 inbound / 2 outbound", tone: "blue" },
     ];
   }, [state]);
@@ -56,7 +57,7 @@ export default function IntelDemo() {
   return <main className={styles.portal}>
     <aside className={`${styles.sidebar} ${mobileNav ? styles.open : ""}`}>
       <header><span>AFI</span><div><b>AFI INTEL</b><small>OPERATIONS PLATFORM</small></div><button onClick={() => setMobileNav(false)}>×</button></header>
-      <nav>{modules.map((item,index) => <button className={active === item ? styles.active : ""} onClick={() => navigate(item)} key={item}><span>{["⌂","▤","▦","⇄","◇","◎","↗","$","✦"][index]}</span>{item}{item === "Dealers" && state.applications.filter(app => app.status === "NEW").length > 0 && <i>{state.applications.filter(app => app.status === "NEW").length}</i>}</button>)}</nav>
+      <nav>{modules.map((item,index) => <button className={active === item ? styles.active : ""} onClick={() => navigate(item)} key={item}><span>{["⌂","▤","▦","⇄","◇","◎","↗","$","✦","▧","$"][index]}</span>{item}{item === "Dealers" && state.applications.filter(app => app.status === "NEW").length > 0 && <i>{state.applications.filter(app => app.status === "NEW").length}</i>}</button>)}</nav>
       <div className={styles.sideFooter}><a href="/mobility">View public website ↗</a><a href="/">Project Freedom proposal</a><span>DEMO MODE · SYNTHETIC DATA</span></div>
     </aside>
 
@@ -66,14 +67,16 @@ export default function IntelDemo() {
       <section className={styles.content}>
         <PageHeader module={active} onExport={exportModule} onCreate={() => setUtility("create")}/>
         {!ready ? <div className={styles.loading}>Preparing coherent demo data...</div> : <>
-          {active === "Command Center" && <CommandCenter state={state} kpis={kpis} navigate={navigate}/>} 
+          {active === "Command Center" && <><CommandCenter state={state} kpis={kpis} navigate={navigate}/><Portfolio state={state} view="summary" search={search} persona={persona} navigate={navigate}/></>} 
           {active === "Orders" && <Orders state={state} search={search} selected={selectedOrder} setSelected={setSelectedOrder} advance={(id) => { advanceOrder(id); notify(`${id} advanced`); }}/>} 
           {active === "Inventory" && <Inventory state={state} search={search} adjust={(sku,delta) => { adjustInventory(sku,delta); notify(`${sku} adjustment recorded`); }} createPO={(sku) => { createPO(sku); notify(`Draft PO created for ${sku}`); }}/>} 
           {active === "Purchasing" && <Purchasing state={state} persona={persona} selected={selectedPO} setSelected={setSelectedPO} advance={(id) => { advancePO(id); notify(`${id} workflow updated`); }}/>} 
           {active === "Vendors" && <Vendors state={state} selected={selectedVendor} setSelected={setSelectedVendor}/>} 
           {active === "Dealers" && <Dealers state={state} requestInfo={(id) => { requestApplicationInfo(id); notify(`${id} moved to review`); }} approve={(id) => { approveApplication(id); notify(`${id} approved and dealer created`); }}/>} 
+          {active === "Products" && <Portfolio state={state} view="products" search={search} persona={persona} navigate={navigate}/>}
+          {active === "Credit Risk" && <Portfolio state={state} view="credit" search={search} persona={persona} navigate={navigate}/>}
           {active === "Shipping" && <Shipping/>}
-          {active === "Accounting" && <Accounting orders={state.orders}/>} 
+          {active === "Accounting" && <><Accounting orders={state.orders}/><Portfolio state={state} view="summary" search={search} persona={persona} navigate={navigate}/></>} 
           {active === "Intelligence" && <Intelligence state={state} navigate={navigate}/>} 
         </>}
       </section>
@@ -84,7 +87,7 @@ export default function IntelDemo() {
 }
 
 function PageHeader({module,onExport,onCreate}:{module:Module;onExport:()=>void;onCreate:()=>void}) {
-  const copy: Record<Module,string> = {"Command Center":"Live operational picture across sales, supply and fulfillment.",Orders:"Dealer demand, allocation and fulfillment in one workflow.",Inventory:"Auditable availability across warehouse inventory states.",Purchasing:"Plan replenishment and coordinate every vendor commitment.",Vendors:"Supplier performance, capacity and commercial relationships.",Dealers:"Build and manage the authorized AFI Mobility network.",Shipping:"Inbound and outbound movement with milestone visibility.",Accounting:"Commercial transactions and simulated integration health.",Intelligence:"Deterministic signals that focus the team on what matters next."};
+  const copy: Record<Module,string> = {"Command Center":"Live operational picture across sales, supply and fulfillment.",Orders:"Dealer demand, allocation and fulfillment in one workflow.",Inventory:"Auditable availability across warehouse inventory states.",Purchasing:"Plan replenishment and coordinate every vendor commitment.",Vendors:"Supplier performance, capacity and commercial relationships.",Dealers:"Build and manage the authorized AFI Mobility network.",Shipping:"Inbound and outbound movement with milestone visibility.",Accounting:"Commercial transactions and simulated integration health.",Intelligence:"Deterministic signals that focus the team on what matters next.","Products":"Visual product catalog and inventory availability.","Credit Risk":"Distributor commercial credit and exposure management."};
   return <header className={styles.pageHeader}><div><span>AFI OPERATIONS</span><h1>{module}</h1><p>{copy[module]}</p></div><div><button onClick={onExport}>Export</button><button className={styles.blueButton} onClick={onCreate}>+ Create</button></div></header>;
 }
 
