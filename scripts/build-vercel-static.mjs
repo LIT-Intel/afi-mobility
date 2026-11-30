@@ -11,7 +11,7 @@ await cp(resolve(root, "dist/client"), output, { recursive: true });
 const workerUrl = pathToFileURL(resolve(root, "dist/server/index.js"));
 workerUrl.searchParams.set("vercel-static", Date.now().toString());
 const { default: worker } = await import(workerUrl.href);
-const routes = [["/", "index.html"], ["/mobility", "mobility.html"], ["/mobility-lifestyle", "mobility-lifestyle.html"], ["/intel", "intel.html"]];
+const routes = [["/", "index.html"], ["/mobility", "mobility.html"], ["/mobility-lifestyle", "mobility-lifestyle.html"], ["/intel", "intel.html"], ["/distributors", "distributors.html"]];
 
 for (const [pathname, filename] of routes) {
   const response = await worker.fetch(
