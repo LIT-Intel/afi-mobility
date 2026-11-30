@@ -69,7 +69,7 @@ export default function MobilityDemo() {
       <a href="/mobility" className={styles.brand} aria-label="AFI Mobility home"><span className={styles.brandMark}>AFI</span><b>AFIKIM<small>ELECTRIC VEHICLES</small></b></a>
       <button className={styles.menuButton} onClick={() => setMenuOpen(value => !value)} aria-expanded={menuOpen}>Menu</button>
       <nav className={menuOpen ? styles.open : ""}>
-        <a href="#products">Scooters</a><a href="#engineering">Why Affikim</a><a href="#dealers">Dealers</a><a href="#support">Support</a>
+        <a href="#products">Scooters</a><a href="#engineering">Why Affikim</a><a href="#dealers">Dealers</a><a href="/distributors">Distributor login</a><a href="#support">Support</a>
       </nav>
       <div className={styles.headerActions}><button aria-label="Search" onClick={() => setDetail({eyebrow:"AFI MOBILITY SEARCH",title:"Find what moves you.",body:"Use the product range, dealer network and owner resources to move directly to the right next step.",bullets:["Compare all seven Afiscooter models","Locate an authorized dealer","Open manuals, warranty and service resources"]})}>Search</button><a href="/intel">Dealer login</a></div>
     </header>
