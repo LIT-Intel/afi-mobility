@@ -58,7 +58,7 @@ export default function IntelDemo() {
     <aside className={`${styles.sidebar} ${mobileNav ? styles.open : ""}`}>
       <header><span>AFI</span><div><b>AFI INTEL</b><small>OPERATIONS PLATFORM</small></div><button onClick={() => setMobileNav(false)}>×</button></header>
       <nav>{modules.map((item,index) => <button className={active === item ? styles.active : ""} onClick={() => navigate(item)} key={item}><span>{["⌂","▤","▦","⇄","◇","◎","↗","$","✦","▧","$"][index]}</span>{item}{item === "Dealers" && state.applications.filter(app => app.status === "NEW").length > 0 && <i>{state.applications.filter(app => app.status === "NEW").length}</i>}</button>)}</nav>
-      <div className={styles.sideFooter}><a href="/mobility">View public website ↗</a><a href="/">Project Freedom proposal</a><span>DEMO MODE · SYNTHETIC DATA</span></div>
+      <div className={styles.sideFooter}><a href="/mobility">View public website ↗</a><a href="/distributors">Distributor portal ↗</a><a href="/">Project Freedom proposal</a><span>DEMO MODE · SYNTHETIC DATA</span></div>
     </aside>
 
     <section className={styles.workspace}>
